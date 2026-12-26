@@ -19,5 +19,6 @@
   "item.reaktor.raw_uranit": "Raw Uranite",
   "item.reaktor.uranit_ingot": "Uranite Ingot",
   "item.reaktor.fuel_rod": "Fuel Rod",
-  "block.reaktor.fluid_port": "Fluid Port"
+  "block.reaktor.fluid_port": "Fluid Port",
+  "block.reaktor.item_port": "Item Port"
 }

@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "minecraft:book"
+    },
+    {
+      "item": "minecraft:iron_ingot"
+    }
+  ],
+  "result": {
+    "item": "minecraft:written_book",
+    "nbt": "{\"title\": \"Reaktor-Handbuch\", \"author\": \"Reaktor-Mod\", \"pages\": [\"{\\\"text\\\": \\\"§lReaktor-Handbuch§r\\\\n\\\\n1 Uranit\\\\n2 Aufbau\\\\n3 Stufen\\\\n4 Brennstoff\\\\n5 Kühlung\\\\n6 Verstärker\\\\n7 Rezepte\\\"}\", \"{\\\"text\\\": \\\"§lUranit§r\\\\n\\\\nHöhe -64 bis 32. Eisenspitzhacke nötig. Nur in neuen Chunks.\\\\n\\\\nRoh-Uranit im Ofen oder Schmelzofen zu Barren brennen.\\\"}\", \"{\\\"text\\\": \\\"§lAufbau§r\\\\n\\\\nWürfel mit Hülle aus Gehäusen.\\\\nKern: genau in die Mitte.\\\\nController: Mitte einer Seitenwand, Front nach außen.\\\\nInnen: Luft oder Verstärker.\\\"}\", \"{\\\"text\\\": \\\"§lStufen§r\\\\n\\\\nNormal 5x5x5\\\\n200 FE/t\\\\nElite 7x7x7\\\\n2.000 FE/t\\\\nUltimate 7x7x7\\\\n20.000 FE/t\\\\nOmega 9x9x9\\\\n200.000 FE/t\\\"}\", \"{\\\"text\\\": \\\"§lGehäuse§r\\\\n\\\\nMit Controller und ohne Port:\\\\nNormal 97\\\\nElite 217\\\\nUltimate 217\\\\nOmega 385\\\\n\\\\nEin Port ersetzt 1 Gehäuse.\\\"}\", \"{\\\"text\\\": \\\"§lBrennstoff§r\\\\n\\\\nBrennstäbe in den Controller legen. 1 Stab hält 60 Sekunden.\\\\n\\\\nStrom: Kabel direkt an den Controller.\\\"}\", \"{\\\"text\\\": \\\"§lKühlung§r\\\\n\\\\nMax. 1 Fluid-Port in der Hülle. 1 Tank, 16.000 mB.\\\\nOhne Kühlung sinkt die Leistung bis 50 %.\\\"}\", \"{\\\"text\\\": \\\"§lFlüssigkeiten§r\\\\n\\\\nWasser: 100 %\\\\nNatrium: 125 %\\\\nCryotheum: 150 %\\\\n(wenn im Modpack)\\\\n\\\\nVerbrauch je Stufe:\\\\n1/5/20/50 mB pro Tick\\\"}\", \"{\\\"text\\\": \\\"§lVerstärker§r\\\\n\\\\n+5% Graphit, Eisen, Kupfer, Zinn, Blei, Alu\\\\n+8% Gold, Blaueis, Silber, Nickel, Stahl, Bronze\\\"}\", \"{\\\"text\\\": \\\"§lVerstärker§r\\\\n\\\\n+12% Reflektor, Diamant, Smaragd, Osmium, Platin\\\\n+20% Netherit, Uran, Allthemodium, Vibranium, Unobtainium\\\"}\", \"{\\\"text\\\": \\\"§lRezepte§r\\\\nU=Uranitbarren\\\\n\\\\nGehäuse (8):\\\\n8 Eisen um 1 U\\\\n\\\\nBrennstab (4):\\\\n6 Eisen links und rechts, 3 U Mitte\\\"}\", \"{\\\"text\\\": \\\"§lKern§r\\\\nU D U\\\\nD R D\\\\nU D U\\\\nD=Diamant\\\\nR=Redstoneblock\\\\n\\\\nAlle weiteren Rezepte zeigt JEI.\\\"}\", \"{\\\"text\\\": \\\"§lUpgrades§r\\\\n\\\\nElite, Ultimate und Omega brauchen Controller, Kern und Gehäuse der Stufe davor.\\\\n\\\\nRezepte in JEI ansehen.\\\"}\", \"{\\\"text\\\": \\\"§lItem-Port§r\\\\n\\\\nErsetzt 1 Gehäuse. Trichter oder Rohr anschließen, um Brennstäbe nachzufüllen.\\\\n\\\\nMax. 1 pro Reaktor.\\\"}\"]}"
+  }
+}

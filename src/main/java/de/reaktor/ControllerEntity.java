@@ -86,6 +86,7 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
         formed = false;
         int sum = 0;
         ports.clear();
+        boolean itemPort = false;
         for (BlockPos p : BlockPos.betweenClosed(center.offset(-r, -r, -r), center.offset(r, r, r))) {
             if (p.equals(worldPosition)) continue;
             BlockState s = level.getBlockState(p);
@@ -93,7 +94,11 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
                     || Math.abs(p.getY() - center.getY()) == r
                     || Math.abs(p.getZ() - center.getZ()) == r;
             if (shell) {
-                if (s.is(Reaktor.FLUID_PORT.get()) && ports.isEmpty()) ports.add(p.immutable());
+                if (!itemPort && level.getBlockEntity(p) instanceof ItemPortEntity port) {
+                    port.controller = worldPosition;
+                    itemPort = true;
+                }
+                else if (s.is(Reaktor.FLUID_PORT.get()) && ports.isEmpty()) ports.add(p.immutable());
                 else if (!s.is(tier.casing())) { bonus = 0; return; }
             } else if (p.equals(center)) {
                 if (!s.is(tier.core())) { bonus = 0; return; }

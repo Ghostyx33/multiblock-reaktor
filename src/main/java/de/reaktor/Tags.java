@@ -14,9 +14,9 @@ final class Tags {
     static final int[] BOOST = { 5, 8, 12, 20 };      // Prozent pro Block
     static final int[] COOLING = { 100, 125, 150 };   // Leistung in Prozent
 
-    private static final List<TagKey<Block>> BOOSTERS = List.of(
+    static final List<TagKey<Block>> BOOSTERS = List.of(
             block("boost_low"), block("boost_medium"), block("boost_high"), block("boost_extreme"));
-    private static final List<TagKey<Fluid>> COOLANTS = List.of(
+    static final List<TagKey<Fluid>> COOLANTS = List.of(
             fluid("coolant_basic"), fluid("coolant_good"), fluid("coolant_extreme"));
 
     private static TagKey<Block> block(String n) { return TagKey.create(Registries.BLOCK, new ResourceLocation(Reaktor.ID, n)); }

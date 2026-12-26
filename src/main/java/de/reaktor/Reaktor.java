@@ -39,6 +39,7 @@ public class Reaktor {
     static final RegistryObject<Block> GRAPHITE = block("graphite", () -> new Block(props()));
     static final RegistryObject<Block> REFLECTOR = block("reflector", () -> new Block(props()));
     static final RegistryObject<Block> FLUID_PORT = block("fluid_port", () -> new PortBlock(props()));
+    static final RegistryObject<Block> ITEM_PORT = block("item_port", () -> new ItemPortBlock(props()));
     static final RegistryObject<Block> URANIT_ORE = block("uranit_ore", () -> new DropExperienceBlock(ore(3.0f), UniformInt.of(2, 5)));
     static final RegistryObject<Block> DEEPSLATE_URANIT_ORE = block("deepslate_uranit_ore", () -> new DropExperienceBlock(ore(4.5f), UniformInt.of(2, 5)));
     static final RegistryObject<Block> URANIT_BLOCK = block("uranit_block", () -> new Block(props().requiresCorrectToolForDrops()));
@@ -52,6 +53,9 @@ public class Reaktor {
 
     static final RegistryObject<BlockEntityType<PortEntity>> PORT_ENTITY = ENTITIES.register("fluid_port",
             () -> BlockEntityType.Builder.of(PortEntity::new, FLUID_PORT.get()).build(null));
+
+    static final RegistryObject<BlockEntityType<ItemPortEntity>> ITEM_PORT_ENTITY = ENTITIES.register("item_port",
+            () -> BlockEntityType.Builder.of(ItemPortEntity::new, ITEM_PORT.get()).build(null));
 
     static final RegistryObject<MenuType<ReactorMenu>> MENU = MENUS.register("reactor",
             () -> IForgeMenuType.create((id, inv, buf) -> new ReactorMenu(id, inv)));

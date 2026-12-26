@@ -19,5 +19,6 @@
   "item.reaktor.raw_uranit": "Roh-Uranit",
   "item.reaktor.uranit_ingot": "Uranitbarren",
   "item.reaktor.fuel_rod": "Brennstab",
-  "block.reaktor.fluid_port": "Fluid-Port"
+  "block.reaktor.fluid_port": "Fluid-Port",
+  "block.reaktor.item_port": "Item-Port"
 }

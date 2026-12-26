@@ -4,49 +4,72 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
+import java.util.Locale;
 
 public class ReactorScreen extends AbstractContainerScreen<ReactorMenu> {
+    private static final String[] COOLANT = { "Normal", "Gut", "Extrem" };
+    private static final int[] COOLANT_COLOR = { 0xFF2F7FE8, 0xFFE8B030, 0xFF78ECF4 };
+
     public ReactorScreen(ReactorMenu menu, Inventory inv, Component title) {
         super(menu, inv, title);
+        imageHeight = 186;
+        inventoryLabelY = 92;
+    }
+
+    private void box(GuiGraphics g, int x, int y, int w, int h, int fill) {
+        g.fill(x - 1, y - 1, x + w + 1, y + h + 1, 0xFF0D1014);
+        g.fill(x, y, x + w, y + h, fill);
+    }
+
+    private void bar(GuiGraphics g, int x, int y, long value, long max, int color) {
+        box(g, x, y, 14, 62, 0xFF1B2028);
+        int h = max <= 0 ? 0 : (int) (62 * value / max);
+        g.fill(x, y + 62 - h, x + 14, y + 62, color);
+        g.fill(x + 1, y + 62 - h, x + 4, y + 62, 0x50FFFFFF);
+        for (int i = 1; i < 4; i++) g.fill(x + 9, y + i * 15, x + 14, y + i * 15 + 1, 0x80FFFFFF);
     }
 
     @Override
     protected void renderBg(GuiGraphics g, float partial, int mouseX, int mouseY) {
         int x = leftPos, y = topPos;
-        g.fill(x, y, x + imageWidth, y + imageHeight, 0xFF2B2F36);
-        g.fill(x + 2, y + 2, x + imageWidth - 2, y + imageHeight - 2, 0xFFC6C6C6);
-        for (var slot : menu.slots) {
-            g.fill(x + slot.x - 1, y + slot.y - 1, x + slot.x + 17, y + slot.y + 17, 0xFF555555);
-            g.fill(x + slot.x, y + slot.y, x + slot.x + 16, y + slot.y + 16, 0xFF8B8B8B);
-        }
-        // Energiebalken
-        g.fill(x + 151, y + 15, x + 167, y + 73, 0xFF222222);
-        int height = menu.capacity() == 0 ? 0 : (int) (56L * menu.energy() / menu.capacity());
-        g.fill(x + 152, y + 72 - height, x + 166, y + 72, 0xFFE03A2F);
-        // Tank nur mit Fluid-Port
-        if (menu.tankAmount() >= 0) {
-            g.fill(x + 10, y + 15, x + 26, y + 73, 0xFF222222);
-            int level = 56 * menu.tankAmount() / 16_000;
-            int[] colors = { 0xFF2F6FE0, 0xFFE0B030, 0xFF70E8F0 };
-            if (menu.tankQuality() >= 0)
-                g.fill(x + 11, y + 72 - level, x + 25, y + 72, colors[menu.tankQuality()]);
-        }
-        // Abbrand des aktuellen Brennstabs
-        g.fill(x + 36, y + 58, x + 68, y + 63, 0xFF222222);
-        int width = 30 * menu.burn() / ControllerEntity.TICKS_PER_ROD;
-        g.fill(x + 37, y + 59, x + 37 + width, y + 62, 0xFF5CE65C);
+        box(g, x, y, imageWidth, imageHeight, 0xFF2A313C);
+        g.fill(x, y, x + imageWidth, y + 14, 0xFF1B2028);
+        g.fill(x, y + 14, x + imageWidth, y + 15, 0xFF46E678);
+        for (var slot : menu.slots) box(g, x + slot.x, y + slot.y, 16, 16, 0xFF4A5360);
+
+        if (menu.tankAmount() >= 0)
+            bar(g, x + 10, y + 22, menu.tankAmount(), 16_000,
+                    menu.tankQuality() < 0 ? 0 : COOLANT_COLOR[menu.tankQuality()]);
+        bar(g, x + 152, y + 22, menu.energy(), menu.capacity(), 0xFFE8463A);
+
+        // Abbrand des Brennstabs
+        box(g, x + 32, y + 54, 32, 5, 0xFF1B2028);
+        g.fill(x + 32, y + 54, x + 32 + 32 * menu.burn() / ControllerEntity.TICKS_PER_ROD, y + 59, 0xFF46E678);
+
+        // Anzeige mit Hitzebalken
+        box(g, x + 69, y + 20, 78, 66, 0xFF10161D);
+        box(g, x + 73, y + 76, 70, 5, 0xFF252D38);
+        g.fill(x + 73, y + 76, x + 73 + 70 * menu.heat() / 100, y + 81, menu.heat() > 50 ? 0xFFE8463A : 0xFFE8A030);
+    }
+
+    private static String compact(int v) {
+        if (v >= 1_000_000) return String.format(Locale.GERMANY, "%.1f M", v / 1_000_000.0);
+        if (v >= 10_000) return String.format(Locale.GERMANY, "%.1f k", v / 1_000.0);
+        return String.valueOf(v);
     }
 
     @Override
     protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
-        super.renderLabels(g, mouseX, mouseY);
-        g.drawString(font, menu.formed() ? "Aktiv" : "Unvollst.", 74, 17, menu.formed() ? 0x207020 : 0xA02020, false);
-        g.drawString(font, menu.power() + " FE/t", 74, 28, 0x404040, false);
-        g.drawString(font, "Bonus +" + menu.bonus() + "%", 74, 39, 0x404040, false);
-        g.drawString(font, "Hitze " + menu.heat() + "%", 74, 50, menu.heat() > 50 ? 0xA02020 : 0x404040, false);
-        String[] names = { "Normal", "Gut", "Extrem" };
-        if (menu.tankAmount() >= 0)
-            g.drawString(font, "K\u00fchl: " + (menu.cooling() < 0 ? "-" : names[menu.cooling()]), 74, 61, 0x205080, false);
+        g.drawString(font, title, 8, 4, 0xE8EEF4, false);
+        g.drawString(font, playerInventoryTitle, 8, inventoryLabelY, 0xB0BAC6, false);
+        String state = !menu.formed() ? "Unvollst." : menu.power() > 0 ? "Aktiv" : "Bereit";
+        int color = !menu.formed() ? 0xFF6055 : menu.power() > 0 ? 0x46E678 : 0xE8C040;
+        g.drawString(font, state, 73, 23, color, false);
+        g.drawString(font, compact(menu.power()) + " FE/t", 73, 34, 0xE8EEF4, false);
+        g.drawString(font, "Bonus +" + menu.bonus() + "%", 73, 45, 0x9AD8FF, false);
+        String cool = menu.tankAmount() < 0 ? "Kein Port" : menu.cooling() < 0 ? "Ungek\u00fchlt" : COOLANT[menu.cooling()];
+        g.drawString(font, cool, 73, 56, 0xB0BAC6, false);
+        g.drawString(font, "Hitze " + menu.heat() + "%", 73, 66, 0xB0BAC6, false);
     }
 
     @Override
@@ -54,11 +77,9 @@ public class ReactorScreen extends AbstractContainerScreen<ReactorMenu> {
         renderBackground(g);
         super.render(g, mouseX, mouseY, partial);
         renderTooltip(g, mouseX, mouseY);
-        if (menu.tankAmount() >= 0 && isHovering(10, 15, 16, 58, mouseX, mouseY)) {
-            g.renderTooltip(font, Component.literal(menu.tankAmount() + " / 16000 mB"), mouseX, mouseY);
-        }
-        if (isHovering(151, 15, 16, 58, mouseX, mouseY)) {
+        if (isHovering(152, 22, 14, 62, mouseX, mouseY))
             g.renderTooltip(font, Component.literal(menu.energy() + " / " + menu.capacity() + " FE"), mouseX, mouseY);
-        }
+        if (menu.tankAmount() >= 0 && isHovering(10, 22, 14, 62, mouseX, mouseY))
+            g.renderTooltip(font, Component.literal(menu.tankAmount() + " / 16000 mB"), mouseX, mouseY);
     }
 }
