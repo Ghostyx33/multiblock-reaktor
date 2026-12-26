@@ -16,7 +16,8 @@ enum Tier {
         this.radius = radius;
         this.basePower = basePower;
         this.capacity = capacity;
-        this.maxOutput = maxOutput, coolantUse;
+        this.maxOutput = maxOutput;
+        this.coolantUse = coolantUse;
     }
 
     Block casing() {
