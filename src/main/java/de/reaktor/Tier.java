@@ -16,7 +16,7 @@ enum Tier {
         this.radius = radius;
         this.basePower = basePower;
         this.capacity = capacity;
-        this.maxOutput = maxOutput,
+        this.maxOutput = maxOutput;
         this.coolantUse = coolantUse;
     }
 
