@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "UUU",
+    "UUU",
+    "UUU"
+  ],
+  "key": {
+    "U": {
+      "item": "reaktor:uranit_ingot"
+    }
+  },
+  "result": {
+    "item": "reaktor:uranit_block",
+    "count": 1
+  }
+}

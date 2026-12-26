@@ -1,0 +1,87 @@
+package de.reaktor;
+
+import net.minecraft.util.valueproviders.UniformInt;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.level.block.DropExperienceBlock;
+import net.minecraft.world.item.*;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraftforge.common.extensions.IForgeMenuType;
+import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.registries.*;
+import java.util.function.Supplier;
+
+@Mod(Reaktor.ID)
+public class Reaktor {
+    public static final String ID = "reaktor";
+    static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(ForgeRegistries.BLOCKS, ID);
+    static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, ID);
+    static final DeferredRegister<BlockEntityType<?>> ENTITIES = DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, ID);
+    static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(ForgeRegistries.MENU_TYPES, ID);
+
+    static final RegistryObject<Block> CASING = block("casing", () -> new Block(props()));
+    static final RegistryObject<Block> CORE = block("core", () -> new Block(props().lightLevel(s -> 15)));
+    static final RegistryObject<Block> CONTROLLER = block("controller", () -> new ControllerBlock(props(), Tier.BASIC));
+    static final RegistryObject<Block> CASING2 = block("casing2", () -> new Block(props()));
+    static final RegistryObject<Block> CORE2 = block("core2", () -> new Block(props().lightLevel(s -> 15)));
+    static final RegistryObject<Block> CONTROLLER2 = block("controller2", () -> new ControllerBlock(props(), Tier.ADVANCED));
+    static final RegistryObject<Block> CASING3 = block("casing3", () -> new Block(props()));
+    static final RegistryObject<Block> CORE3 = block("core3", () -> new Block(props().lightLevel(s -> 15)));
+    static final RegistryObject<Block> CONTROLLER3 = block("controller3", () -> new ControllerBlock(props(), Tier.ULTIMATE));
+    static final RegistryObject<Block> CASING4 = block("casing4", () -> new Block(props()));
+    static final RegistryObject<Block> CORE4 = block("core4", () -> new Block(props().lightLevel(s -> 15)));
+    static final RegistryObject<Block> CONTROLLER4 = block("controller4", () -> new ControllerBlock(props(), Tier.OMEGA));
+    static final RegistryObject<Block> GRAPHITE = block("graphite", () -> new Block(props()));
+    static final RegistryObject<Block> REFLECTOR = block("reflector", () -> new Block(props()));
+    static final RegistryObject<Block> FLUID_PORT = block("fluid_port", () -> new PortBlock(props()));
+    static final RegistryObject<Block> URANIT_ORE = block("uranit_ore", () -> new DropExperienceBlock(ore(3.0f), UniformInt.of(2, 5)));
+    static final RegistryObject<Block> DEEPSLATE_URANIT_ORE = block("deepslate_uranit_ore", () -> new DropExperienceBlock(ore(4.5f), UniformInt.of(2, 5)));
+    static final RegistryObject<Block> URANIT_BLOCK = block("uranit_block", () -> new Block(props().requiresCorrectToolForDrops()));
+    static final RegistryObject<Item> RAW_URANIT = ITEMS.register("raw_uranit", () -> new Item(new Item.Properties()));
+    static final RegistryObject<Item> URANIT_INGOT = ITEMS.register("uranit_ingot", () -> new Item(new Item.Properties()));
+    static final RegistryObject<Item> FUEL_ROD = ITEMS.register("fuel_rod", () -> new Item(new Item.Properties()));
+
+    static final RegistryObject<BlockEntityType<ControllerEntity>> CONTROLLER_ENTITY = ENTITIES.register("controller",
+            () -> BlockEntityType.Builder.of(ControllerEntity::new,
+                    CONTROLLER.get(), CONTROLLER2.get(), CONTROLLER3.get(), CONTROLLER4.get()).build(null));
+
+    static final RegistryObject<BlockEntityType<PortEntity>> PORT_ENTITY = ENTITIES.register("fluid_port",
+            () -> BlockEntityType.Builder.of(PortEntity::new, FLUID_PORT.get()).build(null));
+
+    static final RegistryObject<MenuType<ReactorMenu>> MENU = MENUS.register("reactor",
+            () -> IForgeMenuType.create((id, inv, buf) -> new ReactorMenu(id, inv)));
+
+    public Reaktor() {
+        IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
+        BLOCKS.register(bus);
+        ITEMS.register(bus);
+        ENTITIES.register(bus);
+        MENUS.register(bus);
+        bus.addListener(this::creativeTab);
+    }
+
+    private void creativeTab(BuildCreativeModeTabContentsEvent e) {
+        if (e.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
+            ITEMS.getEntries().forEach(i -> e.accept(i.get()));
+        }
+    }
+
+    private static BlockBehaviour.Properties props() {
+        return BlockBehaviour.Properties.of().strength(3.0f, 9.0f).sound(SoundType.METAL);
+    }
+
+    private static BlockBehaviour.Properties ore(float strength) {
+        return BlockBehaviour.Properties.of().strength(strength, 3.0f).requiresCorrectToolForDrops();
+    }
+
+    private static RegistryObject<Block> block(String name, Supplier<Block> supplier) {
+        RegistryObject<Block> block = BLOCKS.register(name, supplier);
+        ITEMS.register(name, () -> new BlockItem(block.get(), new Item.Properties()));
+        return block;
+    }
+}

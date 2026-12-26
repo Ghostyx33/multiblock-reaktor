@@ -1,0 +1,23 @@
+{
+  "block.reaktor.casing": "Reaktorgehäuse",
+  "block.reaktor.core": "Reaktorkern",
+  "block.reaktor.controller": "Reaktorcontroller",
+  "block.reaktor.casing2": "Elite-Gehäuse",
+  "block.reaktor.core2": "Elite-Kern",
+  "block.reaktor.controller2": "Elite-Controller",
+  "block.reaktor.casing3": "Ultimate-Gehäuse",
+  "block.reaktor.core3": "Ultimate-Kern",
+  "block.reaktor.controller3": "Ultimate-Controller",
+  "block.reaktor.casing4": "Omega-Gehäuse",
+  "block.reaktor.core4": "Omega-Kern",
+  "block.reaktor.controller4": "Omega-Controller",
+  "block.reaktor.graphite": "Graphit-Moderator",
+  "block.reaktor.reflector": "Diamant-Reflektor",
+  "block.reaktor.uranit_ore": "Uraniterz",
+  "block.reaktor.deepslate_uranit_ore": "Tiefenschiefer-Uraniterz",
+  "block.reaktor.uranit_block": "Uranitblock",
+  "item.reaktor.raw_uranit": "Roh-Uranit",
+  "item.reaktor.uranit_ingot": "Uranitbarren",
+  "item.reaktor.fuel_rod": "Brennstab",
+  "block.reaktor.fluid_port": "Fluid-Port"
+}

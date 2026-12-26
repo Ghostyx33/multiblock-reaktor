@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "CCC",
+    "CUC",
+    "CCC"
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:coal"
+    },
+    "U": {
+      "item": "reaktor:uranit_ingot"
+    }
+  },
+  "result": {
+    "item": "reaktor:graphite",
+    "count": 2
+  }
+}

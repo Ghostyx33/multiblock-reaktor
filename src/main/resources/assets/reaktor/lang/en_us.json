@@ -1,0 +1,23 @@
+{
+  "block.reaktor.casing": "Reactor Casing",
+  "block.reaktor.core": "Reactor Core",
+  "block.reaktor.controller": "Reactor Controller",
+  "block.reaktor.casing2": "Elite Casing",
+  "block.reaktor.core2": "Elite Core",
+  "block.reaktor.controller2": "Elite Controller",
+  "block.reaktor.casing3": "Ultimate Casing",
+  "block.reaktor.core3": "Ultimate Core",
+  "block.reaktor.controller3": "Ultimate Controller",
+  "block.reaktor.casing4": "Omega Casing",
+  "block.reaktor.core4": "Omega Core",
+  "block.reaktor.controller4": "Omega Controller",
+  "block.reaktor.graphite": "Graphite Moderator",
+  "block.reaktor.reflector": "Diamond Reflector",
+  "block.reaktor.uranit_ore": "Uranite Ore",
+  "block.reaktor.deepslate_uranit_ore": "Deepslate Uranite Ore",
+  "block.reaktor.uranit_block": "Uranite Block",
+  "item.reaktor.raw_uranit": "Raw Uranite",
+  "item.reaktor.uranit_ingot": "Uranite Ingot",
+  "item.reaktor.fuel_rod": "Fuel Rod",
+  "block.reaktor.fluid_port": "Fluid Port"
+}

@@ -1,0 +1,9 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+
+[[mods]]
+modId="reaktor"
+version="1.0.0"
+displayName="Multiblock Reaktor"
+description="Ein 3x3x3 Reaktor, der FE erzeugt."

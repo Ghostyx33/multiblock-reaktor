@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "III",
+    "IUI",
+    "III"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "U": {
+      "item": "reaktor:uranit_ingot"
+    }
+  },
+  "result": {
+    "item": "reaktor:casing",
+    "count": 8
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "XCX",
+    "CKC",
+    "XUX"
+  ],
+  "key": {
+    "X": {
+      "item": "minecraft:gold_block"
+    },
+    "C": {
+      "item": "reaktor:casing2"
+    },
+    "K": {
+      "item": "reaktor:controller"
+    },
+    "U": {
+      "item": "reaktor:uranit_ingot"
+    }
+  },
+  "result": {
+    "item": "reaktor:controller2",
+    "count": 1
+  }
+}

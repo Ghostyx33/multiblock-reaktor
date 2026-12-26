@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "reaktor:uranit_ore",
+    "reaktor:deepslate_uranit_ore",
+    "reaktor:uranit_block"
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "XCX",
+    "CUC",
+    "XCX"
+  ],
+  "key": {
+    "X": {
+      "item": "minecraft:diamond"
+    },
+    "C": {
+      "item": "reaktor:casing2"
+    },
+    "U": {
+      "item": "reaktor:uranit_block"
+    }
+  },
+  "result": {
+    "item": "reaktor:casing3",
+    "count": 4
+  }
+}

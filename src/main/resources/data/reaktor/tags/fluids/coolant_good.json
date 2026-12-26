@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "mekanism:sodium",
+      "required": false
+    },
+    {
+      "id": "#forge:sodium",
+      "required": false
+    },
+    {
+      "id": "#forge:coolant",
+      "required": false
+    }
+  ]
+}

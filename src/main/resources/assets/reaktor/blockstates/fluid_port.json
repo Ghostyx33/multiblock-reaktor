@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "reaktor:block/fluid_port"
+    }
+  }
+}

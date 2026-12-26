@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "UXU",
+    "XKX",
+    "UXU"
+  ],
+  "key": {
+    "U": {
+      "item": "reaktor:uranit_block"
+    },
+    "X": {
+      "item": "minecraft:netherite_ingot"
+    },
+    "K": {
+      "item": "reaktor:core3"
+    }
+  },
+  "result": {
+    "item": "reaktor:core4",
+    "count": 1
+  }
+}

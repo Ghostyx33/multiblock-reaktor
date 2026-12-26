@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "GUG",
+    "UDU",
+    "GUG"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "U": {
+      "item": "reaktor:uranit_ingot"
+    },
+    "D": {
+      "item": "minecraft:diamond"
+    }
+  },
+  "result": {
+    "item": "reaktor:reflector",
+    "count": 2
+  }
+}

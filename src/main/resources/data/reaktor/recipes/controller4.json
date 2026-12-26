@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "XCX",
+    "CKC",
+    "XUX"
+  ],
+  "key": {
+    "X": {
+      "item": "minecraft:nether_star"
+    },
+    "C": {
+      "item": "reaktor:casing4"
+    },
+    "K": {
+      "item": "reaktor:controller3"
+    },
+    "U": {
+      "item": "reaktor:uranit_block"
+    }
+  },
+  "result": {
+    "item": "reaktor:controller4",
+    "count": 1
+  }
+}

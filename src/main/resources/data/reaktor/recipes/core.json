@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "UDU",
+    "DRD",
+    "UDU"
+  ],
+  "key": {
+    "U": {
+      "item": "reaktor:uranit_ingot"
+    },
+    "D": {
+      "item": "minecraft:diamond"
+    },
+    "R": {
+      "item": "minecraft:redstone_block"
+    }
+  },
+  "result": {
+    "item": "reaktor:core",
+    "count": 1
+  }
+}

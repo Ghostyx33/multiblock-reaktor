@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "reaktor:block/deepslate_uranit_ore"
+  }
+}
