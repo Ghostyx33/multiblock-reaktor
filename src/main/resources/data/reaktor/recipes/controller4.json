@@ -1,26 +1,156 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "pattern": [
-    "XCX",
-    "CKC",
-    "XUX"
-  ],
-  "key": {
-    "X": {
-      "item": "minecraft:nether_star"
+ "type": "forge:conditional",
+ "recipes": [
+  {
+   "conditions": [
+    {
+     "type": "forge:mod_loaded",
+     "modid": "allthemodium"
     },
-    "C": {
-      "item": "reaktor:casing4"
-    },
-    "K": {
-      "item": "reaktor:controller3"
-    },
-    "U": {
-      "item": "reaktor:uranit_block"
+    {
+     "type": "forge:mod_loaded",
+     "modid": "mekanism"
     }
+   ],
+   "recipe": {
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+     "XPX",
+     "CKC",
+     "XSX"
+    ],
+    "key": {
+     "C": {
+      "item": "reaktor:casing4"
+     },
+     "K": {
+      "item": "reaktor:controller3"
+     },
+     "S": {
+      "item": "minecraft:nether_star"
+     },
+     "X": {
+      "tag": "forge:ingots/unobtainium"
+     },
+     "P": {
+      "item": "mekanism:ultimate_control_circuit"
+     }
+    },
+    "result": {
+     "item": "reaktor:controller4",
+     "count": 1
+    }
+   }
   },
-  "result": {
-    "item": "reaktor:controller4",
-    "count": 1
+  {
+   "conditions": [
+    {
+     "type": "forge:mod_loaded",
+     "modid": "allthemodium"
+    }
+   ],
+   "recipe": {
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+     "XPX",
+     "CKC",
+     "XSX"
+    ],
+    "key": {
+     "C": {
+      "item": "reaktor:casing4"
+     },
+     "K": {
+      "item": "reaktor:controller3"
+     },
+     "S": {
+      "item": "minecraft:nether_star"
+     },
+     "X": {
+      "tag": "forge:ingots/unobtainium"
+     },
+     "P": {
+      "item": "minecraft:ender_eye"
+     }
+    },
+    "result": {
+     "item": "reaktor:controller4",
+     "count": 1
+    }
+   }
+  },
+  {
+   "conditions": [
+    {
+     "type": "forge:mod_loaded",
+     "modid": "mekanism"
+    }
+   ],
+   "recipe": {
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+     "XPX",
+     "CKC",
+     "XSX"
+    ],
+    "key": {
+     "C": {
+      "item": "reaktor:casing4"
+     },
+     "K": {
+      "item": "reaktor:controller3"
+     },
+     "S": {
+      "item": "minecraft:nether_star"
+     },
+     "X": {
+      "item": "minecraft:netherite_ingot"
+     },
+     "P": {
+      "item": "mekanism:ultimate_control_circuit"
+     }
+    },
+    "result": {
+     "item": "reaktor:controller4",
+     "count": 1
+    }
+   }
+  },
+  {
+   "conditions": [
+    {
+     "type": "forge:true"
+    }
+   ],
+   "recipe": {
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+     "XPX",
+     "CKC",
+     "XSX"
+    ],
+    "key": {
+     "C": {
+      "item": "reaktor:casing4"
+     },
+     "K": {
+      "item": "reaktor:controller3"
+     },
+     "S": {
+      "item": "minecraft:nether_star"
+     },
+     "X": {
+      "item": "minecraft:netherite_ingot"
+     },
+     "P": {
+      "item": "minecraft:ender_eye"
+     }
+    },
+    "result": {
+     "item": "reaktor:controller4",
+     "count": 1
+    }
+   }
   }
+ ]
 }

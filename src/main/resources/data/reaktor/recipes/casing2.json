@@ -1,23 +1,156 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "pattern": [
-    "XCX",
-    "CUC",
-    "XCX"
-  ],
-  "key": {
-    "X": {
-      "item": "minecraft:gold_ingot"
+ "type": "forge:conditional",
+ "recipes": [
+  {
+   "conditions": [
+    {
+     "type": "forge:mod_loaded",
+     "modid": "allthemodium"
     },
-    "C": {
-      "item": "reaktor:casing"
-    },
-    "U": {
-      "item": "reaktor:uranit_ingot"
+    {
+     "type": "forge:mod_loaded",
+     "modid": "mekanism"
     }
+   ],
+   "recipe": {
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+     "OPO",
+     "CUC",
+     "OXO"
+    ],
+    "key": {
+     "O": {
+      "item": "minecraft:gold_ingot"
+     },
+     "C": {
+      "item": "reaktor:casing"
+     },
+     "U": {
+      "item": "reaktor:uranit_ingot"
+     },
+     "X": {
+      "tag": "forge:ingots/allthemodium"
+     },
+     "P": {
+      "item": "mekanism:advanced_control_circuit"
+     }
+    },
+    "result": {
+     "item": "reaktor:casing2",
+     "count": 2
+    }
+   }
   },
-  "result": {
-    "item": "reaktor:casing2",
-    "count": 4
+  {
+   "conditions": [
+    {
+     "type": "forge:mod_loaded",
+     "modid": "allthemodium"
+    }
+   ],
+   "recipe": {
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+     "OPO",
+     "CUC",
+     "OXO"
+    ],
+    "key": {
+     "O": {
+      "item": "minecraft:gold_ingot"
+     },
+     "C": {
+      "item": "reaktor:casing"
+     },
+     "U": {
+      "item": "reaktor:uranit_ingot"
+     },
+     "X": {
+      "tag": "forge:ingots/allthemodium"
+     },
+     "P": {
+      "item": "minecraft:redstone_block"
+     }
+    },
+    "result": {
+     "item": "reaktor:casing2",
+     "count": 2
+    }
+   }
+  },
+  {
+   "conditions": [
+    {
+     "type": "forge:mod_loaded",
+     "modid": "mekanism"
+    }
+   ],
+   "recipe": {
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+     "OPO",
+     "CUC",
+     "OXO"
+    ],
+    "key": {
+     "O": {
+      "item": "minecraft:gold_ingot"
+     },
+     "C": {
+      "item": "reaktor:casing"
+     },
+     "U": {
+      "item": "reaktor:uranit_ingot"
+     },
+     "X": {
+      "item": "minecraft:diamond"
+     },
+     "P": {
+      "item": "mekanism:advanced_control_circuit"
+     }
+    },
+    "result": {
+     "item": "reaktor:casing2",
+     "count": 2
+    }
+   }
+  },
+  {
+   "conditions": [
+    {
+     "type": "forge:true"
+    }
+   ],
+   "recipe": {
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+     "OPO",
+     "CUC",
+     "OXO"
+    ],
+    "key": {
+     "O": {
+      "item": "minecraft:gold_ingot"
+     },
+     "C": {
+      "item": "reaktor:casing"
+     },
+     "U": {
+      "item": "reaktor:uranit_ingot"
+     },
+     "X": {
+      "item": "minecraft:diamond"
+     },
+     "P": {
+      "item": "minecraft:redstone_block"
+     }
+    },
+    "result": {
+     "item": "reaktor:casing2",
+     "count": 2
+    }
+   }
   }
+ ]
 }

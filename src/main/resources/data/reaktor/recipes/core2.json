@@ -1,23 +1,144 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "pattern": [
-    "UXU",
-    "XKX",
-    "UXU"
-  ],
-  "key": {
-    "U": {
-      "item": "reaktor:uranit_ingot"
+ "type": "forge:conditional",
+ "recipes": [
+  {
+   "conditions": [
+    {
+     "type": "forge:mod_loaded",
+     "modid": "allthemodium"
     },
-    "X": {
-      "item": "minecraft:diamond_block"
-    },
-    "K": {
-      "item": "reaktor:core"
+    {
+     "type": "forge:mod_loaded",
+     "modid": "mekanism"
     }
+   ],
+   "recipe": {
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+     "XPX",
+     "UKU",
+     "XPX"
+    ],
+    "key": {
+     "U": {
+      "item": "reaktor:uranit_block"
+     },
+     "K": {
+      "item": "reaktor:core"
+     },
+     "X": {
+      "tag": "forge:ingots/allthemodium"
+     },
+     "P": {
+      "item": "mekanism:advanced_control_circuit"
+     }
+    },
+    "result": {
+     "item": "reaktor:core2",
+     "count": 1
+    }
+   }
   },
-  "result": {
-    "item": "reaktor:core2",
-    "count": 1
+  {
+   "conditions": [
+    {
+     "type": "forge:mod_loaded",
+     "modid": "allthemodium"
+    }
+   ],
+   "recipe": {
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+     "XPX",
+     "UKU",
+     "XPX"
+    ],
+    "key": {
+     "U": {
+      "item": "reaktor:uranit_block"
+     },
+     "K": {
+      "item": "reaktor:core"
+     },
+     "X": {
+      "tag": "forge:ingots/allthemodium"
+     },
+     "P": {
+      "item": "minecraft:redstone_block"
+     }
+    },
+    "result": {
+     "item": "reaktor:core2",
+     "count": 1
+    }
+   }
+  },
+  {
+   "conditions": [
+    {
+     "type": "forge:mod_loaded",
+     "modid": "mekanism"
+    }
+   ],
+   "recipe": {
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+     "XPX",
+     "UKU",
+     "XPX"
+    ],
+    "key": {
+     "U": {
+      "item": "reaktor:uranit_block"
+     },
+     "K": {
+      "item": "reaktor:core"
+     },
+     "X": {
+      "item": "minecraft:diamond"
+     },
+     "P": {
+      "item": "mekanism:advanced_control_circuit"
+     }
+    },
+    "result": {
+     "item": "reaktor:core2",
+     "count": 1
+    }
+   }
+  },
+  {
+   "conditions": [
+    {
+     "type": "forge:true"
+    }
+   ],
+   "recipe": {
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+     "XPX",
+     "UKU",
+     "XPX"
+    ],
+    "key": {
+     "U": {
+      "item": "reaktor:uranit_block"
+     },
+     "K": {
+      "item": "reaktor:core"
+     },
+     "X": {
+      "item": "minecraft:diamond"
+     },
+     "P": {
+      "item": "minecraft:redstone_block"
+     }
+    },
+    "result": {
+     "item": "reaktor:core2",
+     "count": 1
+    }
+   }
   }
+ ]
 }

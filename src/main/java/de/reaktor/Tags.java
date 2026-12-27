@@ -18,7 +18,7 @@ final class Tags {
 
     // Zusatz-Tags fuer Modpack-Ersteller
     private static final String[] EXTRA = { "boost_low", "boost_medium", "boost_high", "boost_extreme" };
-    private static final int[] EXTRA_BONUS = { 5, 10, 15, 25 };
+    private static final int[] EXTRA_BONUS = { 2, 26, 32, 40 };
     private static final List<String> PRIORITY = List.of("minecraft", "reaktor", "mekanism", "thermal", "immersiveengineering", "create");
 
     // Je Material zaehlt genau EIN Block (keine Chisel-Varianten)
@@ -26,28 +26,28 @@ final class Tags {
         Map<Block, Integer> map = new LinkedHashMap<>();
         map.put(Blocks.COPPER_BLOCK, 3);
         map.put(Blocks.IRON_BLOCK, 4);
-        material(map, "tin", 4);
-        material(map, "lead", 4);
-        material(map, "aluminum", 4);
-        map.put(Reaktor.GRAPHITE.get(), 6);
-        map.put(Blocks.REDSTONE_BLOCK, 6);
-        map.put(Blocks.LAPIS_BLOCK, 6);
-        material(map, "nickel", 7);
-        material(map, "bronze", 7);
-        map.put(Blocks.GOLD_BLOCK, 8);
-        material(map, "silver", 8);
-        material(map, "steel", 9);
-        map.put(Blocks.BLUE_ICE, 10);
-        material(map, "osmium", 10);
-        map.put(Blocks.EMERALD_BLOCK, 12);
-        material(map, "platinum", 12);
-        map.put(Blocks.DIAMOND_BLOCK, 14);
-        map.put(Reaktor.REFLECTOR.get(), 16);
-        map.put(Reaktor.URANIT_BLOCK.get(), 18);
-        map.put(Blocks.NETHERITE_BLOCK, 25);
+        material(map, "tin", 5);
+        material(map, "lead", 6);
+        material(map, "aluminum", 7);
+        map.put(Reaktor.GRAPHITE.get(), 8);
+        map.put(Blocks.REDSTONE_BLOCK, 9);
+        map.put(Blocks.LAPIS_BLOCK, 10);
+        material(map, "nickel", 11);
+        material(map, "bronze", 12);
+        map.put(Blocks.GOLD_BLOCK, 13);
+        material(map, "silver", 14);
+        material(map, "steel", 15);
+        map.put(Blocks.BLUE_ICE, 16);
+        material(map, "osmium", 17);
+        map.put(Blocks.EMERALD_BLOCK, 18);
+        material(map, "platinum", 19);
+        map.put(Blocks.DIAMOND_BLOCK, 20);
+        map.put(Reaktor.REFLECTOR.get(), 22);
+        map.put(Reaktor.URANIT_BLOCK.get(), 24);
+        map.put(Blocks.NETHERITE_BLOCK, 27);
         material(map, "allthemodium", 30);
-        material(map, "vibranium", 30);
-        material(map, "unobtainium", 30);
+        material(map, "vibranium", 33);
+        material(map, "unobtainium", 36);
         for (int i = 0; i < EXTRA.length; i++) {
             var tag = TagKey.create(Registries.BLOCK, new ResourceLocation(Reaktor.ID, EXTRA[i]));
             for (var holder : BuiltInRegistries.BLOCK.getTagOrEmpty(tag)) map.put(holder.value(), EXTRA_BONUS[i]);

@@ -53,7 +53,10 @@ public class ReactorMenu extends AbstractContainerMenu {
     @Override
     public boolean clickMenuButton(Player player, int id) {
         if (entity == null) return false;
-        if (id == 0) entity.toggle();
+        if (id == 0) {
+            entity.toggle();
+            entity.explain(player);
+        }
         else if (id == 1 && player instanceof net.minecraft.server.level.ServerPlayer sp) entity.build(sp);
         else return false;
         return true;

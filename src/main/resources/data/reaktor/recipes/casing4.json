@@ -1,23 +1,156 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "pattern": [
-    "XCX",
-    "CUC",
-    "XCX"
-  ],
-  "key": {
-    "X": {
-      "item": "minecraft:ender_pearl"
+ "type": "forge:conditional",
+ "recipes": [
+  {
+   "conditions": [
+    {
+     "type": "forge:mod_loaded",
+     "modid": "allthemodium"
     },
-    "C": {
-      "item": "reaktor:casing3"
-    },
-    "U": {
-      "item": "reaktor:uranit_block"
+    {
+     "type": "forge:mod_loaded",
+     "modid": "mekanism"
     }
+   ],
+   "recipe": {
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+     "OPO",
+     "CUC",
+     "OXO"
+    ],
+    "key": {
+     "O": {
+      "item": "minecraft:crying_obsidian"
+     },
+     "C": {
+      "item": "reaktor:casing3"
+     },
+     "U": {
+      "item": "reaktor:uranit_block"
+     },
+     "X": {
+      "tag": "forge:ingots/unobtainium"
+     },
+     "P": {
+      "item": "mekanism:ultimate_control_circuit"
+     }
+    },
+    "result": {
+     "item": "reaktor:casing4",
+     "count": 2
+    }
+   }
   },
-  "result": {
-    "item": "reaktor:casing4",
-    "count": 4
+  {
+   "conditions": [
+    {
+     "type": "forge:mod_loaded",
+     "modid": "allthemodium"
+    }
+   ],
+   "recipe": {
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+     "OPO",
+     "CUC",
+     "OXO"
+    ],
+    "key": {
+     "O": {
+      "item": "minecraft:crying_obsidian"
+     },
+     "C": {
+      "item": "reaktor:casing3"
+     },
+     "U": {
+      "item": "reaktor:uranit_block"
+     },
+     "X": {
+      "tag": "forge:ingots/unobtainium"
+     },
+     "P": {
+      "item": "minecraft:ender_eye"
+     }
+    },
+    "result": {
+     "item": "reaktor:casing4",
+     "count": 2
+    }
+   }
+  },
+  {
+   "conditions": [
+    {
+     "type": "forge:mod_loaded",
+     "modid": "mekanism"
+    }
+   ],
+   "recipe": {
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+     "OPO",
+     "CUC",
+     "OXO"
+    ],
+    "key": {
+     "O": {
+      "item": "minecraft:crying_obsidian"
+     },
+     "C": {
+      "item": "reaktor:casing3"
+     },
+     "U": {
+      "item": "reaktor:uranit_block"
+     },
+     "X": {
+      "item": "minecraft:netherite_ingot"
+     },
+     "P": {
+      "item": "mekanism:ultimate_control_circuit"
+     }
+    },
+    "result": {
+     "item": "reaktor:casing4",
+     "count": 2
+    }
+   }
+  },
+  {
+   "conditions": [
+    {
+     "type": "forge:true"
+    }
+   ],
+   "recipe": {
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+     "OPO",
+     "CUC",
+     "OXO"
+    ],
+    "key": {
+     "O": {
+      "item": "minecraft:crying_obsidian"
+     },
+     "C": {
+      "item": "reaktor:casing3"
+     },
+     "U": {
+      "item": "reaktor:uranit_block"
+     },
+     "X": {
+      "item": "minecraft:netherite_ingot"
+     },
+     "P": {
+      "item": "minecraft:ender_eye"
+     }
+    },
+    "result": {
+     "item": "reaktor:casing4",
+     "count": 2
+    }
+   }
   }
+ ]
 }

@@ -21,6 +21,10 @@ import net.minecraftforge.fluids.capability.IFluidHandler;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Block;
 
@@ -86,66 +90,165 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
         itemCap = LazyOptional.of(() -> fuel);
     }
 
-    private BlockPos center() {
-        return worldPosition.relative(getBlockState().getValue(ControllerBlock.FACING).getOpposite(), tier.radius);
+    private record Scan(BlockPos center, int wrong, int bonus, BlockPos bad, String expected,
+                        BlockPos fluidPort, ItemPortEntity itemPort) {}
+
+    private BlockPos center;            // Mitte der zuletzt erkannten Struktur
+    private BlockPos bad;               // erster falscher Block
+    private String expected = "";
+
+    // Controller in der Mitte der Vorderwand, eine Ebene ueber dem Boden
+    private BlockPos defaultCenter() {
+        return worldPosition.relative(getBlockState().getValue(ControllerBlock.FACING).getOpposite(), tier.radius)
+                .above(tier.radius - 1);
     }
 
-    private boolean isShell(BlockPos p, BlockPos center) {
+    private boolean isShell(BlockPos p, BlockPos c) {
         int r = tier.radius;
-        return Math.abs(p.getX() - center.getX()) == r
-                || Math.abs(p.getY() - center.getY()) == r
-                || Math.abs(p.getZ() - center.getZ()) == r;
+        return Math.abs(p.getX() - c.getX()) == r
+                || Math.abs(p.getY() - c.getY()) == r
+                || Math.abs(p.getZ() - c.getZ()) == r;
     }
 
-    // Huelle aus Gehaeuse, Kern in der Mitte, innen Luft oder Verstaerker
-    private void checkStructure() {
-        int r = tier.radius;
-        BlockPos center = center();
-        Map<Block, Integer> boosters = Tags.boosters();
-        int sum = 0, wrong = 0;
-        boolean itemPort = false;
-        ports.clear();
-        for (BlockPos p : BlockPos.betweenClosed(center.offset(-r, -r, -r), center.offset(r, r, r))) {
+    // Kerne stehen als Saeule in der Mitte, von Ebene 2 bis unter den Deckel
+    private boolean isColumn(BlockPos p, BlockPos c) {
+        return p.getX() == c.getX() && p.getZ() == c.getZ() && Math.abs(p.getY() - c.getY()) < tier.radius;
+    }
+
+    private int countCores(BlockPos c) {
+        int n = 0;
+        for (int dy = 1 - tier.radius; dy < tier.radius; dy++)
+            if (level.getBlockState(c.above(dy)).is(tier.core())) n++;
+        return n;
+    }
+
+    private Scan scan(BlockPos c, Map<Block, Integer> boosters) {
+        int r = tier.radius, wrong = 0, sum = 0;
+        BlockPos firstBad = null, fluidPort = null;
+        ItemPortEntity itemPort = null;
+        String want = "";
+        for (BlockPos p : BlockPos.betweenClosed(c.offset(-r, -r, -r), c.offset(r, r, r))) {
             if (p.equals(worldPosition)) continue;
             BlockState s = level.getBlockState(p);
-            if (isShell(p, center)) {
+            String problem = null;
+            if (isShell(p, c)) {
                 if (s.is(tier.casing())) continue;
-                if (!itemPort && level.getBlockEntity(p) instanceof ItemPortEntity port) {
-                    port.controller = worldPosition;
-                    itemPort = true;
-                } else if (ports.isEmpty() && s.is(Reaktor.FLUID_PORT.get())) {
-                    ports.add(p.immutable());
-                } else {
-                    wrong++;
-                }
-            } else if (p.equals(center)) {
-                if (!s.is(tier.core())) wrong++;
+                if (itemPort == null && level.getBlockEntity(p) instanceof ItemPortEntity port) itemPort = port;
+                else if (fluidPort == null && s.is(Reaktor.FLUID_PORT.get())) fluidPort = p.immutable();
+                else problem = "Geh\u00e4use";
+            } else if (isColumn(p, c)) {
+                if (!s.is(tier.core())) problem = "Reaktorkern";
             } else if (boosters.containsKey(s.getBlock())) {
                 sum += boosters.get(s.getBlock());
             } else if (!s.isAir()) {
+                problem = "Luft oder Verst\u00e4rker";
+            }
+            if (problem != null) {
                 wrong++;
+                if (firstBad == null) {
+                    firstBad = p.immutable();
+                    want = problem;
+                }
             }
         }
-        missing = wrong;
-        formed = wrong == 0;
-        bonus = formed ? sum : 0;
+        return new Scan(c.immutable(), wrong, sum, firstBad, want, fluidPort, itemPort);
     }
 
-    // Baut Huelle und Kern aus dem Inventar des Spielers (Kreativ: gratis)
-    void build(ServerPlayer player) {
+    // Der Controller darf ueberall in der Huelle sitzen, nur nicht in der untersten Ebene
+    private Scan findStructure() {
+        Map<Block, Integer> boosters = Tags.boosters();
+        if (center != null) {
+            Scan cached = scan(center, boosters);
+            if (cached.wrong() == 0) return cached;
+        }
+        int r = tier.radius, most = 0;
+        List<BlockPos> candidates = new ArrayList<>();
+        for (int x = -r; x <= r; x++)
+            for (int y = 1 - r; y <= r; y++)
+                for (int z = -r; z <= r; z++) {
+                    if (Math.max(Math.abs(x), Math.max(Math.abs(y), Math.abs(z))) != r) continue;
+                    BlockPos c = worldPosition.offset(-x, -y, -z);
+                    int cores = countCores(c);
+                    if (cores == 0 || cores < most) continue;
+                    if (cores > most) candidates.clear();
+                    most = cores;
+                    candidates.add(c);
+                }
+        Scan best = null;
+        for (BlockPos c : candidates) {
+            Scan s = scan(c, boosters);
+            if (best == null || s.wrong() < best.wrong()) best = s;
+            if (s.wrong() == 0) break;
+        }
+        return best != null ? best : scan(defaultCenter(), boosters);
+    }
+
+    private void checkStructure() {
+        Scan s = findStructure();
+        boolean was = formed;
+        if (center != null && !center.equals(s.center())) setCasings(center, false);
+        center = s.center();
+        formed = s.wrong() == 0;
+        missing = Math.min(s.wrong(), 30_000);
+        bonus = formed ? s.bonus() : 0;
+        bad = s.bad();
+        expected = s.expected();
+        ports.clear();
+        if (s.fluidPort() != null) ports.add(s.fluidPort());
+        if (s.itemPort() != null) s.itemPort().controller = worldPosition;
+        setCasings(center, formed);
+        if (formed && !was) announce();
+        if (formed != was) setChanged();
+    }
+
+    private void setCasings(BlockPos c, boolean value) {
         int r = tier.radius;
-        BlockPos center = center();
+        for (BlockPos p : BlockPos.betweenClosed(c.offset(-r, -r, -r), c.offset(r, r, r))) {
+            if (!isShell(p, c)) continue;
+            BlockState s = level.getBlockState(p);
+            if (!s.is(tier.casing())) continue;
+            BlockState next = s.setValue(CasingBlock.FORMED, value)
+                    .setValue(CasingBlock.X, CasingBlock.Part.of(p.getX() - c.getX(), r))
+                    .setValue(CasingBlock.Y, CasingBlock.Part.of(p.getY() - c.getY(), r))
+                    .setValue(CasingBlock.Z, CasingBlock.Part.of(p.getZ() - c.getZ(), r));
+            if (next != s) level.setBlock(p.immutable(), next, 2);
+        }
+    }
+
+    void clearCasings() {
+        if (center != null) setCasings(center, false);
+    }
+
+    private void announce() {
+        if (!(level instanceof ServerLevel server)) return;
+        int r = tier.radius;
+        for (int x = -r; x <= r; x += r)
+            for (int y = -r; y <= r; y += r)
+                for (int z = -r; z <= r; z += r)
+                    server.sendParticles(ParticleTypes.HAPPY_VILLAGER, center.getX() + 0.5 + x * 1.15,
+                            center.getY() + 0.5 + y * 1.15, center.getZ() + 0.5 + z * 1.15, 12, 0.3, 0.3, 0.3, 0);
+        server.playSound(null, worldPosition, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 1f, 1f);
+        for (ServerPlayer player : server.players())
+            if (player.blockPosition().closerThan(worldPosition, 24))
+                player.displayClientMessage(Component.literal("\u00a7aMultiblock-Reaktor vollst\u00e4ndig!"), true);
+    }
+
+    // Baut Huelle und Kernsaeule aus dem Inventar des Spielers (Kreativ: gratis)
+    void build(ServerPlayer player) {
         checkStructure();
-        BlockPos fluidSpot = center.relative(getBlockState().getValue(ControllerBlock.FACING).getOpposite(), r);
-        BlockPos itemSpot = center.relative(getBlockState().getValue(ControllerBlock.FACING).getClockWise(), r);
+        int r = tier.radius;
+        BlockPos c = center;
+        Direction facing = getBlockState().getValue(ControllerBlock.FACING);
+        BlockPos fluidSpot = c.relative(facing.getOpposite(), r);
+        BlockPos itemSpot = c.relative(facing.getClockWise(), r);
         boolean needFluid = ports.isEmpty();
         boolean needItem = true;
-        for (BlockPos p : BlockPos.betweenClosed(center.offset(-r, -r, -r), center.offset(r, r, r)))
+        for (BlockPos p : BlockPos.betweenClosed(c.offset(-r, -r, -r), c.offset(r, r, r)))
             if (level.getBlockEntity(p) instanceof ItemPortEntity) needItem = false;
         int placed = 0, lacking = 0;
-        for (BlockPos p : BlockPos.betweenClosed(center.offset(-r, -r, -r), center.offset(r, r, r))) {
-            boolean shell = isShell(p, center);
-            if (p.equals(worldPosition) || (!shell && !p.equals(center))) continue;
+        for (BlockPos p : BlockPos.betweenClosed(c.offset(-r, -r, -r), c.offset(r, r, r))) {
+            boolean shell = isShell(p, c);
+            if (p.equals(worldPosition) || (!shell && !isColumn(p, c))) continue;
             if (!level.getBlockState(p).canBeReplaced() || !level.mayInteract(player, p)) continue;
             Block block = shell ? tier.casing() : tier.core();
             if (needFluid && p.equals(fluidSpot) && has(player, Reaktor.FLUID_PORT.get())) block = Reaktor.FLUID_PORT.get();
@@ -160,6 +263,14 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
         player.displayClientMessage(Component.literal(placed + " Bl\u00f6cke gebaut"
                 + (lacking > 0 ? ", " + lacking + " fehlen im Inventar" : "")), false);
         checkStructure();
+        explain(player);
+    }
+
+    // Sagt, wo der erste Fehler liegt
+    void explain(Player player) {
+        if (formed || bad == null) return;
+        player.displayClientMessage(Component.literal("Fehler bei " + bad.getX() + " " + bad.getY() + " "
+                + bad.getZ() + ": hier geh\u00f6rt " + expected + " hin"), false);
     }
 
     private static boolean has(Player player, Block block) {
@@ -261,6 +372,8 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
         tag.putInt("burn", burn);
         tag.putInt("heat", heat);
         tag.putBoolean("running", running);
+        tag.putBoolean("formed", formed);
+        if (center != null) tag.putLong("center", center.asLong());
         tag.put("fuel", fuel.serializeNBT());
     }
 
@@ -271,6 +384,8 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
         burn = tag.getInt("burn");
         heat = tag.getInt("heat");
         running = tag.getBoolean("running");
+        formed = tag.getBoolean("formed");
+        if (tag.contains("center")) center = BlockPos.of(tag.getLong("center"));
         fuel.deserializeNBT(tag.getCompound("fuel"));
     }
 

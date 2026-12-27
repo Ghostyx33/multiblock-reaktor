@@ -1,23 +1,144 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "pattern": [
-    "UXU",
-    "XKX",
-    "UXU"
-  ],
-  "key": {
-    "U": {
-      "item": "reaktor:uranit_block"
+ "type": "forge:conditional",
+ "recipes": [
+  {
+   "conditions": [
+    {
+     "type": "forge:mod_loaded",
+     "modid": "allthemodium"
     },
-    "X": {
-      "item": "minecraft:emerald_block"
-    },
-    "K": {
-      "item": "reaktor:core2"
+    {
+     "type": "forge:mod_loaded",
+     "modid": "mekanism"
     }
+   ],
+   "recipe": {
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+     "XPX",
+     "UKU",
+     "XPX"
+    ],
+    "key": {
+     "U": {
+      "item": "reaktor:uranit_block"
+     },
+     "K": {
+      "item": "reaktor:core2"
+     },
+     "X": {
+      "tag": "forge:ingots/vibranium"
+     },
+     "P": {
+      "item": "mekanism:elite_control_circuit"
+     }
+    },
+    "result": {
+     "item": "reaktor:core3",
+     "count": 1
+    }
+   }
   },
-  "result": {
-    "item": "reaktor:core3",
-    "count": 1
+  {
+   "conditions": [
+    {
+     "type": "forge:mod_loaded",
+     "modid": "allthemodium"
+    }
+   ],
+   "recipe": {
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+     "XPX",
+     "UKU",
+     "XPX"
+    ],
+    "key": {
+     "U": {
+      "item": "reaktor:uranit_block"
+     },
+     "K": {
+      "item": "reaktor:core2"
+     },
+     "X": {
+      "tag": "forge:ingots/vibranium"
+     },
+     "P": {
+      "item": "minecraft:diamond_block"
+     }
+    },
+    "result": {
+     "item": "reaktor:core3",
+     "count": 1
+    }
+   }
+  },
+  {
+   "conditions": [
+    {
+     "type": "forge:mod_loaded",
+     "modid": "mekanism"
+    }
+   ],
+   "recipe": {
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+     "XPX",
+     "UKU",
+     "XPX"
+    ],
+    "key": {
+     "U": {
+      "item": "reaktor:uranit_block"
+     },
+     "K": {
+      "item": "reaktor:core2"
+     },
+     "X": {
+      "item": "minecraft:netherite_scrap"
+     },
+     "P": {
+      "item": "mekanism:elite_control_circuit"
+     }
+    },
+    "result": {
+     "item": "reaktor:core3",
+     "count": 1
+    }
+   }
+  },
+  {
+   "conditions": [
+    {
+     "type": "forge:true"
+    }
+   ],
+   "recipe": {
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+     "XPX",
+     "UKU",
+     "XPX"
+    ],
+    "key": {
+     "U": {
+      "item": "reaktor:uranit_block"
+     },
+     "K": {
+      "item": "reaktor:core2"
+     },
+     "X": {
+      "item": "minecraft:netherite_scrap"
+     },
+     "P": {
+      "item": "minecraft:diamond_block"
+     }
+    },
+    "result": {
+     "item": "reaktor:core3",
+     "count": 1
+    }
+   }
   }
+ ]
 }

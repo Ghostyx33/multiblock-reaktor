@@ -1,0 +1,1 @@
+{"parent": "minecraft:block/cube", "textures": {"north": "reaktor:block/formed3_w10", "south": "reaktor:block/formed3_w10", "west": "reaktor:block/formed3_w00", "east": "reaktor:block/formed3_w20", "up": "reaktor:block/formed3_w10", "down": "reaktor:block/formed3_w12", "particle": "reaktor:block/formed3_w10"}}

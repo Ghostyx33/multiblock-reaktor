@@ -66,6 +66,7 @@ public class ControllerBlock extends Block implements EntityBlock {
     @Override
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState next, boolean moving) {
         if (!state.is(next.getBlock()) && level.getBlockEntity(pos) instanceof ControllerEntity be) {
+            be.clearCasings();
             Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), be.fuel.getStackInSlot(0));
         }
         super.onRemove(state, level, pos, next, moving);

@@ -83,8 +83,11 @@ public class ReactorScreen extends AbstractContainerScreen<ReactorMenu> {
         g.drawString(font, state, 73, 23, color, false);
         g.drawString(font, compact(menu.power()) + " FE/t", 73, 34, 0xE8EEF4, false);
         g.drawString(font, "Bonus +" + menu.bonus() + "%", 73, 45, 0x9AD8FF, false);
-        String cool = menu.tankAmount() < 0 ? "Kein Port" : menu.cooling() < 0 ? "Ungek\u00fchlt" : COOLANT[menu.cooling()];
-        g.drawString(font, cool, 73, 56, 0xB0BAC6, false);
+        // Zeigt den Tankinhalt an, auch wenn der Reaktor gerade steht
+        String cool = menu.tankAmount() < 0 ? "Kein Port"
+                : menu.tankAmount() == 0 || menu.tankQuality() < 0 ? "Tank leer"
+                : "K\u00fchlt " + Tags.COOLING[menu.tankQuality()] + "%";
+        g.drawString(font, cool, 73, 56, 0x9AD8FF, false);
         g.drawString(font, "Hitze " + menu.heat() + "%", 73, 66, 0xB0BAC6, false);
     }
 

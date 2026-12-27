@@ -1,26 +1,156 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "pattern": [
-    "XCX",
-    "CKC",
-    "XUX"
-  ],
-  "key": {
-    "X": {
-      "item": "minecraft:gold_block"
+ "type": "forge:conditional",
+ "recipes": [
+  {
+   "conditions": [
+    {
+     "type": "forge:mod_loaded",
+     "modid": "allthemodium"
     },
-    "C": {
-      "item": "reaktor:casing2"
-    },
-    "K": {
-      "item": "reaktor:controller"
-    },
-    "U": {
-      "item": "reaktor:uranit_ingot"
+    {
+     "type": "forge:mod_loaded",
+     "modid": "mekanism"
     }
+   ],
+   "recipe": {
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+     "XPX",
+     "CKC",
+     "XSX"
+    ],
+    "key": {
+     "C": {
+      "item": "reaktor:casing2"
+     },
+     "K": {
+      "item": "reaktor:controller"
+     },
+     "S": {
+      "item": "minecraft:emerald_block"
+     },
+     "X": {
+      "tag": "forge:ingots/allthemodium"
+     },
+     "P": {
+      "item": "mekanism:advanced_control_circuit"
+     }
+    },
+    "result": {
+     "item": "reaktor:controller2",
+     "count": 1
+    }
+   }
   },
-  "result": {
-    "item": "reaktor:controller2",
-    "count": 1
+  {
+   "conditions": [
+    {
+     "type": "forge:mod_loaded",
+     "modid": "allthemodium"
+    }
+   ],
+   "recipe": {
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+     "XPX",
+     "CKC",
+     "XSX"
+    ],
+    "key": {
+     "C": {
+      "item": "reaktor:casing2"
+     },
+     "K": {
+      "item": "reaktor:controller"
+     },
+     "S": {
+      "item": "minecraft:emerald_block"
+     },
+     "X": {
+      "tag": "forge:ingots/allthemodium"
+     },
+     "P": {
+      "item": "minecraft:redstone_block"
+     }
+    },
+    "result": {
+     "item": "reaktor:controller2",
+     "count": 1
+    }
+   }
+  },
+  {
+   "conditions": [
+    {
+     "type": "forge:mod_loaded",
+     "modid": "mekanism"
+    }
+   ],
+   "recipe": {
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+     "XPX",
+     "CKC",
+     "XSX"
+    ],
+    "key": {
+     "C": {
+      "item": "reaktor:casing2"
+     },
+     "K": {
+      "item": "reaktor:controller"
+     },
+     "S": {
+      "item": "minecraft:emerald_block"
+     },
+     "X": {
+      "item": "minecraft:diamond"
+     },
+     "P": {
+      "item": "mekanism:advanced_control_circuit"
+     }
+    },
+    "result": {
+     "item": "reaktor:controller2",
+     "count": 1
+    }
+   }
+  },
+  {
+   "conditions": [
+    {
+     "type": "forge:true"
+    }
+   ],
+   "recipe": {
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+     "XPX",
+     "CKC",
+     "XSX"
+    ],
+    "key": {
+     "C": {
+      "item": "reaktor:casing2"
+     },
+     "K": {
+      "item": "reaktor:controller"
+     },
+     "S": {
+      "item": "minecraft:emerald_block"
+     },
+     "X": {
+      "item": "minecraft:diamond"
+     },
+     "P": {
+      "item": "minecraft:redstone_block"
+     }
+    },
+    "result": {
+     "item": "reaktor:controller2",
+     "count": 1
+    }
+   }
   }
+ ]
 }
