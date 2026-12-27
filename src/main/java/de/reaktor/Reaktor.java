@@ -10,6 +10,8 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraftforge.common.extensions.IForgeMenuType;
 import net.minecraft.core.registries.Registries;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.TagsUpdatedEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
@@ -79,6 +81,7 @@ public class Reaktor {
         ENTITIES.register(bus);
         MENUS.register(bus);
         TABS.register(bus);
+        MinecraftForge.EVENT_BUS.addListener((TagsUpdatedEvent e) -> Tags.reset());
     }
 
     private static BlockBehaviour.Properties props() {

@@ -3,7 +3,9 @@ package de.reaktor;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluid;
@@ -22,7 +24,17 @@ final class Tags {
     private static final List<String> PRIORITY = List.of("minecraft", "reaktor", "mekanism", "thermal", "immersiveengineering", "create");
 
     // Je Material zaehlt genau EIN Block (keine Chisel-Varianten)
+    private static Map<Block, Integer> cache;
+
+    // nach jedem Neuladen der Tags neu berechnen
+    static void reset() { cache = null; }
+
     static Map<Block, Integer> boosters() {
+        if (cache == null) cache = build();
+        return cache;
+    }
+
+    private static Map<Block, Integer> build() {
         Map<Block, Integer> map = new LinkedHashMap<>();
         map.put(Blocks.COPPER_BLOCK, 3);
         map.put(Blocks.IRON_BLOCK, 4);
@@ -48,6 +60,7 @@ final class Tags {
         material(map, "allthemodium", 30);
         material(map, "vibranium", 33);
         material(map, "unobtainium", 36);
+        discover(map);
         for (int i = 0; i < EXTRA.length; i++) {
             var tag = TagKey.create(Registries.BLOCK, new ResourceLocation(Reaktor.ID, EXTRA[i]));
             for (var holder : BuiltInRegistries.BLOCK.getTagOrEmpty(tag)) map.put(holder.value(), EXTRA_BONUS[i]);
@@ -55,7 +68,57 @@ final class Tags {
         return map;
     }
 
+    // Sehr seltene Materialien: fester hoher Wert
+    private static final Map<String, Integer> ENDGAME = new LinkedHashMap<>();
+    static {
+        ENDGAME.put("infinity", 90);
+        ENDGAME.put("neutronium", 70);
+        ENDGAME.put("crystal_matrix", 60);
+        ENDGAME.put("awakened", 55);
+        ENDGAME.put("chaotic", 75);
+        ENDGAME.put("draconium", 42);
+    }
+    private static final Set<String> KNOWN = Set.of("copper", "iron", "tin", "lead", "aluminum", "redstone", "lapis",
+            "nickel", "bronze", "gold", "silver", "steel", "osmium", "emerald", "platinum", "diamond", "netherite",
+            "allthemodium", "vibranium", "unobtainium");
+
+    // Findet alle weiteren Metall- und Legierungsbloecke aus dem Modpack
+    private static void discover(Map<Block, Integer> map) {
+        List<String> materials = BuiltInRegistries.BLOCK.getTagNames()
+                .map(TagKey::location)
+                .filter(l -> l.getNamespace().equals("forge") && l.getPath().startsWith("storage_blocks/"))
+                .map(l -> l.getPath().substring("storage_blocks/".length()))
+                .filter(n -> !n.startsWith("raw_") && !KNOWN.contains(n))
+                .sorted().toList();
+        Set<Integer> used = new HashSet<>(map.values());
+        for (String name : materials) {
+            Block block = canonical(name);
+            if (block == null || map.containsKey(block)) continue;
+            int bonus = rate(name, block);
+            while (used.contains(bonus) && bonus < 95) bonus++;   // moeglichst jeder Wert nur einmal
+            used.add(bonus);
+            map.put(block, bonus);
+        }
+    }
+
+    // Bewertung: Name, sonst Haerte, Werkzeugstufe und Seltenheit
+    private static int rate(String name, Block block) {
+        for (var entry : ENDGAME.entrySet())
+            if (name.contains(entry.getKey())) return entry.getValue();
+        int score = 5 + (int) Math.max(0, Math.min(12, block.defaultDestroyTime()));
+        if (block.defaultBlockState().is(net.minecraftforge.common.Tags.Blocks.NEEDS_NETHERITE_TOOL)) score += 18;
+        else if (block.defaultBlockState().is(BlockTags.NEEDS_DIAMOND_TOOL)) score += 10;
+        if (block.getExplosionResistance() >= 600) score += 8;
+        score += new ItemStack(block).getRarity().ordinal() * 6;
+        return Math.min(score, 50);
+    }
+
     private static void material(Map<Block, Integer> map, String name, int bonus) {
+        Block block = canonical(name);
+        if (block != null) map.put(block, bonus);
+    }
+
+    private static Block canonical(String name) {
         var tag = TagKey.create(Registries.BLOCK, new ResourceLocation("forge", "storage_blocks/" + name));
         Block best = null;
         String bestKey = null;
@@ -69,7 +132,7 @@ final class Tags {
                 bestKey = key;
             }
         }
-        if (best != null) map.put(best, bonus);
+        return best;
     }
 
     private static TagKey<Fluid> fluid(String n) {

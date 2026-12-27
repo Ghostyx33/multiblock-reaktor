@@ -133,8 +133,9 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
             String problem = null;
             if (isShell(p, c)) {
                 if (s.is(tier.casing())) continue;
-                if (itemPort == null && level.getBlockEntity(p) instanceof ItemPortEntity port) itemPort = port;
-                else if (fluidPort == null && s.is(Reaktor.FLUID_PORT.get())) fluidPort = p.immutable();
+                boolean portLayer = p.getY() > c.getY() - r;   // Ports nie in die unterste Ebene
+                if (portLayer && itemPort == null && level.getBlockEntity(p) instanceof ItemPortEntity port) itemPort = port;
+                else if (portLayer && fluidPort == null && s.is(Reaktor.FLUID_PORT.get())) fluidPort = p.immutable();
                 else problem = "Geh\u00e4use";
             } else if (isColumn(p, c)) {
                 if (!s.is(tier.core())) problem = "Reaktorkern";
@@ -206,11 +207,13 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
         for (BlockPos p : BlockPos.betweenClosed(c.offset(-r, -r, -r), c.offset(r, r, r))) {
             if (!isShell(p, c)) continue;
             BlockState s = level.getBlockState(p);
-            if (!s.is(tier.casing())) continue;
+            boolean port = s.getBlock() instanceof PortCasing;
+            if (!port && !s.is(tier.casing())) continue;
             BlockState next = s.setValue(CasingBlock.FORMED, value)
-                    .setValue(CasingBlock.X, CasingBlock.Part.of(p.getX() - c.getX(), r))
-                    .setValue(CasingBlock.Y, CasingBlock.Part.of(p.getY() - c.getY(), r))
-                    .setValue(CasingBlock.Z, CasingBlock.Part.of(p.getZ() - c.getZ(), r));
+                    .setValue(CasingBlock.X, p.getX() - c.getX() + r)
+                    .setValue(CasingBlock.Y, p.getY() - c.getY() + r)
+                    .setValue(CasingBlock.Z, p.getZ() - c.getZ() + r);
+            if (port) next = next.setValue(PortCasing.TIER, tier.ordinal());
             if (next != s) level.setBlock(p.immutable(), next, 2);
         }
     }

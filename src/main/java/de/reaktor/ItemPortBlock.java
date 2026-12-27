@@ -16,7 +16,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraftforge.network.NetworkHooks;
 
-public class ItemPortBlock extends Block implements EntityBlock {
+public class ItemPortBlock extends PortCasing implements EntityBlock {
     public ItemPortBlock(Properties p) { super(p); }
 
     @Override

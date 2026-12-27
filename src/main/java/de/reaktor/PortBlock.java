@@ -13,7 +13,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraftforge.fluids.FluidUtil;
 
-public class PortBlock extends Block implements EntityBlock {
+public class PortBlock extends PortCasing implements EntityBlock {
     public PortBlock(Properties p) { super(p); }
 
     @Override

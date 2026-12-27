@@ -38,9 +38,9 @@ public class GuideScreen extends Screen {
         add("Ultimate & Omega", "Jede Stufe braucht Controller, Kern und Geh\u00e4use der Stufe davor.\n\nMische keine Stufen in einem Reaktor.", recipe("controller4"));
         chapter("Bedienung", Reaktor.FUEL_ROD.get());
         add("Start & Brennstoff", "Brennstab in den Controller legen und 'Start' dr\u00fccken.\n\n1 Stab h\u00e4lt 60 Sekunden.\n\nStromkabel direkt an den Controller anschlie\u00dfen.", recipe("fuel_rod"));
-        add("Item-Port", "Ersetzt 1 Geh\u00e4use.\n\n9 Pl\u00e4tze Vorrat, f\u00fcllt den Controller von selbst nach.\n\nTrichter und Rohre gehen auch.", recipe("item_port"));
+        add("Item-Port", "Ersetzt 1 Geh\u00e4use.\n\nNicht in die unterste Ebene!\n9 Pl\u00e4tze Vorrat, f\u00fcllt den Controller von selbst nach.\n\nTrichter und Rohre gehen auch.", recipe("item_port"));
         chapter("K\u00fchlung", Reaktor.FLUID_PORT.get());
-        add("Fluid-Port", "Ersetzt 1 Geh\u00e4use.\nTank: 16.000 mB.\n\nWasser: 100 %\nNatrium: 130 %\nCryotheum: 160 %\n\nOhne K\u00fchlung sinkt die Leistung auf 50 %.", recipe("fluid_port"));
+        add("Fluid-Port", "Ersetzt 1 Geh\u00e4use.\nTank: 16.000 mB.\nNicht ganz unten!\n\nWasser: 100 %\nNatrium: 130 %\nCryotheum: 160 %\n\nOhne K\u00fchlung sinkt die Leistung auf 50 %.", recipe("fluid_port"));
         chapter("Verst\u00e4rker", Reaktor.REFLECTOR.get());
         List<ItemStack> stacks = new ArrayList<>();
         List<Integer> values = new ArrayList<>();
