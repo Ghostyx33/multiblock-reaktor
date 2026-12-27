@@ -5,5 +5,6 @@ license="MIT"
 [[mods]]
 modId="reaktor"
 version="1.0.0"
+logoFile="logo.png"
 displayName="Multiblock Reaktor"
-description="Ein 3x3x3 Reaktor, der FE erzeugt."
+description="Multiblock-Reaktoren in vier Stufen, die FE erzeugen."

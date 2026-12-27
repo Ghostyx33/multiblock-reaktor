@@ -9,7 +9,7 @@ import net.minecraftforge.items.ItemStackHandler;
 import net.minecraftforge.items.SlotItemHandler;
 
 public class ReactorMenu extends AbstractContainerMenu {
-    static final int DATA_COUNT = 13;
+    static final int DATA_COUNT = 15;
     private final ControllerEntity entity;  // auf dem Client null
     private final ContainerData data;
 
@@ -28,9 +28,9 @@ public class ReactorMenu extends AbstractContainerMenu {
         addSlot(new SlotItemHandler(fuel, 0, 40, 32));
         for (int row = 0; row < 3; row++)
             for (int col = 0; col < 9; col++)
-                addSlot(new Slot(inv, col + row * 9 + 9, 8 + col * 18, 104 + row * 18));
+                addSlot(new Slot(inv, col + row * 9 + 9, 8 + col * 18, 124 + row * 18));
         for (int col = 0; col < 9; col++)
-            addSlot(new Slot(inv, col, 8 + col * 18, 162));
+            addSlot(new Slot(inv, col, 8 + col * 18, 182));
         addDataSlots(data);
     }
 
@@ -45,6 +45,19 @@ public class ReactorMenu extends AbstractContainerMenu {
     int cooling() { return (short) data.get(10); }
     int tankAmount() { return (short) data.get(11); }   // -1 = kein Fluid-Port
     int tankQuality() { return (short) data.get(12); }
+
+    boolean running() { return data.get(13) == 1; }
+    int missing() { return data.get(14); }
+
+    // Knoepfe: 0 = Start/Stopp, 1 = Bauen (laeuft auf dem Server)
+    @Override
+    public boolean clickMenuButton(Player player, int id) {
+        if (entity == null) return false;
+        if (id == 0) entity.toggle();
+        else if (id == 1 && player instanceof net.minecraft.server.level.ServerPlayer sp) entity.build(sp);
+        else return false;
+        return true;
+    }
 
     @Override
     public ItemStack quickMoveStack(Player player, int index) {

@@ -52,11 +52,10 @@ public class JeiSupport implements IModPlugin {
         r.addRecipes(COOLING, cooling);
 
         List<Entry> boost = new ArrayList<>();
-        for (int i = 0; i < Tags.BOOSTERS.size(); i++)
-            for (var holder : BuiltInRegistries.BLOCK.getTagOrEmpty(Tags.BOOSTERS.get(i))) {
-                ItemStack stack = new ItemStack(holder.value());
-                if (!stack.isEmpty()) boost.add(new Entry(stack, null, "+" + Tags.BOOST[i] + "% Strom"));
-            }
+        Tags.boosters().forEach((block, bonus) -> {
+            ItemStack stack = new ItemStack(block);
+            if (!stack.isEmpty()) boost.add(new Entry(stack, null, "+" + bonus + "% Strom"));
+        });
         r.addRecipes(BOOST, boost);
     }
 

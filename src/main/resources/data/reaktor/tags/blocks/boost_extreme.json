@@ -1,22 +1,4 @@
 {
   "replace": false,
-  "values": [
-    "minecraft:netherite_block",
-    {
-      "id": "#forge:storage_blocks/uranium",
-      "required": false
-    },
-    {
-      "id": "#forge:storage_blocks/allthemodium",
-      "required": false
-    },
-    {
-      "id": "#forge:storage_blocks/vibranium",
-      "required": false
-    },
-    {
-      "id": "#forge:storage_blocks/unobtainium",
-      "required": false
-    }
-  ]
+  "values": []
 }

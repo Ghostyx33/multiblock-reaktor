@@ -1,16 +1,4 @@
 {
   "replace": false,
-  "values": [
-    "reaktor:reflector",
-    "minecraft:diamond_block",
-    "minecraft:emerald_block",
-    {
-      "id": "#forge:storage_blocks/osmium",
-      "required": false
-    },
-    {
-      "id": "#forge:storage_blocks/platinum",
-      "required": false
-    }
-  ]
+  "values": []
 }

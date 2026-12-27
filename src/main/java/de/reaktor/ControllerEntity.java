@@ -20,6 +20,9 @@ import net.minecraftforge.items.ItemStackHandler;
 import net.minecraftforge.fluids.capability.IFluidHandler;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.block.Block;
 
 public class ControllerEntity extends BlockEntity implements MenuProvider {
     static final int TICKS_PER_ROD = 1200;
@@ -43,7 +46,8 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
     private int burn, timer, bonus;
     private int heat, cooling = -1, output;   // heat: 0 bis 1000
     private final List<BlockPos> ports = new ArrayList<>();
-    private boolean formed;
+    private boolean formed, running;
+    private int missing;
 
     // Werte fuer das Interface; grosse Zahlen werden in zwei 16-Bit-Haelften gesendet
     private final ContainerData data = new ContainerData() {
@@ -57,8 +61,11 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
                 case 8 -> burn;
                 case 9 -> heat / 10;
                 case 10 -> cooling;
+                case 13 -> running ? 1 : 0;
+                case 14 -> missing;
                 case 11 -> port() == null ? -1 : port().tank.getFluidAmount();   // -1 = kein Tank
-                default -> port() == null ? -1 : Tags.coolant(port().tank.getFluid());
+                case 12 -> port() == null ? -1 : Tags.coolant(port().tank.getFluid());
+                default -> 0;
             };
         }
         @Override
@@ -79,38 +86,100 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
         itemCap = LazyOptional.of(() -> fuel);
     }
 
+    private BlockPos center() {
+        return worldPosition.relative(getBlockState().getValue(ControllerBlock.FACING).getOpposite(), tier.radius);
+    }
+
+    private boolean isShell(BlockPos p, BlockPos center) {
+        int r = tier.radius;
+        return Math.abs(p.getX() - center.getX()) == r
+                || Math.abs(p.getY() - center.getY()) == r
+                || Math.abs(p.getZ() - center.getZ()) == r;
+    }
+
     // Huelle aus Gehaeuse, Kern in der Mitte, innen Luft oder Verstaerker
     private void checkStructure() {
         int r = tier.radius;
-        BlockPos center = worldPosition.relative(getBlockState().getValue(ControllerBlock.FACING).getOpposite(), r);
-        formed = false;
-        int sum = 0;
-        ports.clear();
+        BlockPos center = center();
+        Map<Block, Integer> boosters = Tags.boosters();
+        int sum = 0, wrong = 0;
         boolean itemPort = false;
+        ports.clear();
         for (BlockPos p : BlockPos.betweenClosed(center.offset(-r, -r, -r), center.offset(r, r, r))) {
             if (p.equals(worldPosition)) continue;
             BlockState s = level.getBlockState(p);
-            boolean shell = Math.abs(p.getX() - center.getX()) == r
-                    || Math.abs(p.getY() - center.getY()) == r
-                    || Math.abs(p.getZ() - center.getZ()) == r;
-            if (shell) {
+            if (isShell(p, center)) {
+                if (s.is(tier.casing())) continue;
                 if (!itemPort && level.getBlockEntity(p) instanceof ItemPortEntity port) {
                     port.controller = worldPosition;
                     itemPort = true;
+                } else if (ports.isEmpty() && s.is(Reaktor.FLUID_PORT.get())) {
+                    ports.add(p.immutable());
+                } else {
+                    wrong++;
                 }
-                else if (s.is(Reaktor.FLUID_PORT.get()) && ports.isEmpty()) ports.add(p.immutable());
-                else if (!s.is(tier.casing())) { bonus = 0; return; }
             } else if (p.equals(center)) {
-                if (!s.is(tier.core())) { bonus = 0; return; }
-            } else if (Tags.boost(s) > 0) {
-                sum += Tags.boost(s);
+                if (!s.is(tier.core())) wrong++;
+            } else if (boosters.containsKey(s.getBlock())) {
+                sum += boosters.get(s.getBlock());
             } else if (!s.isAir()) {
-                bonus = 0;
-                return;
+                wrong++;
             }
         }
-        bonus = sum;
-        formed = true;
+        missing = wrong;
+        formed = wrong == 0;
+        bonus = formed ? sum : 0;
+    }
+
+    // Baut Huelle und Kern aus dem Inventar des Spielers (Kreativ: gratis)
+    void build(ServerPlayer player) {
+        int r = tier.radius;
+        BlockPos center = center();
+        checkStructure();
+        BlockPos fluidSpot = center.relative(getBlockState().getValue(ControllerBlock.FACING).getOpposite(), r);
+        BlockPos itemSpot = center.relative(getBlockState().getValue(ControllerBlock.FACING).getClockWise(), r);
+        boolean needFluid = ports.isEmpty();
+        boolean needItem = true;
+        for (BlockPos p : BlockPos.betweenClosed(center.offset(-r, -r, -r), center.offset(r, r, r)))
+            if (level.getBlockEntity(p) instanceof ItemPortEntity) needItem = false;
+        int placed = 0, lacking = 0;
+        for (BlockPos p : BlockPos.betweenClosed(center.offset(-r, -r, -r), center.offset(r, r, r))) {
+            boolean shell = isShell(p, center);
+            if (p.equals(worldPosition) || (!shell && !p.equals(center))) continue;
+            if (!level.getBlockState(p).canBeReplaced() || !level.mayInteract(player, p)) continue;
+            Block block = shell ? tier.casing() : tier.core();
+            if (needFluid && p.equals(fluidSpot) && has(player, Reaktor.FLUID_PORT.get())) block = Reaktor.FLUID_PORT.get();
+            if (needItem && p.equals(itemSpot) && has(player, Reaktor.ITEM_PORT.get())) block = Reaktor.ITEM_PORT.get();
+            if (take(player, block)) {
+                level.setBlockAndUpdate(p.immutable(), block.defaultBlockState());
+                placed++;
+            } else {
+                lacking++;
+            }
+        }
+        player.displayClientMessage(Component.literal(placed + " Bl\u00f6cke gebaut"
+                + (lacking > 0 ? ", " + lacking + " fehlen im Inventar" : "")), false);
+        checkStructure();
+    }
+
+    private static boolean has(Player player, Block block) {
+        return player.getInventory().items.stream().anyMatch(s -> s.is(block.asItem()));
+    }
+
+    private static boolean take(Player player, Block block) {
+        if (player.getAbilities().instabuild) return true;
+        for (ItemStack stack : player.getInventory().items) {
+            if (stack.is(block.asItem())) {
+                stack.shrink(1);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    void toggle() {
+        running = !running;
+        setChanged();
     }
 
     void tick() {
@@ -120,20 +189,23 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
         }
         output = 0;
         cooling = -1;
-        if (formed && buffer.getEnergyStored() < tier.capacity
+        if (running && formed && buffer.getEnergyStored() < tier.capacity
                 && (burn > 0 || !fuel.extractItem(0, 1, false).isEmpty())) {
             if (burn == 0) burn = TICKS_PER_ROD;
             burn--;
             cooling = cool();
             heat = cooling >= 0 ? Math.max(0, heat - 5) : Math.min(1000, heat + 1);
-            // ohne Kuehlung sinkt die Leistung bis auf 50 %
-            int factor = cooling >= 0 ? Tags.COOLING[cooling] : 100 - heat / 20;
+            // Restwaerme senkt die Leistung, bis zu 50 Prozentpunkte
+            int factor = (cooling >= 0 ? Tags.COOLING[cooling] : 100) - heat / 20;
             output = (int) ((long) tier.basePower * (100 + bonus) / 100 * factor / 100);
             buffer.generate(output);
             setChanged();
         } else if (heat > 0) {
             heat--;
         }
+        boolean lit = output > 0;
+        if (getBlockState().getValue(ControllerBlock.LIT) != lit)
+            level.setBlock(worldPosition, getBlockState().setValue(ControllerBlock.LIT, lit), 3);
         pushEnergy();
     }
 
@@ -145,10 +217,11 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
     private int cool() {
         for (int quality = Tags.COOLING.length - 1; quality >= 0; quality--) {
             for (BlockPos pos : ports) {
+                int use = Math.max(1, tier.coolantUse / (quality + 1));
                 if (level.getBlockEntity(pos) instanceof PortEntity port
                         && Tags.coolant(port.tank.getFluid()) == quality
-                        && port.tank.getFluidAmount() >= tier.coolantUse) {
-                    port.tank.drain(tier.coolantUse, IFluidHandler.FluidAction.EXECUTE);
+                        && port.tank.getFluidAmount() >= use) {
+                    port.tank.drain(use, IFluidHandler.FluidAction.EXECUTE);
                     return quality;
                 }
             }
@@ -187,6 +260,7 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
         tag.putInt("energy", buffer.getEnergyStored());
         tag.putInt("burn", burn);
         tag.putInt("heat", heat);
+        tag.putBoolean("running", running);
         tag.put("fuel", fuel.serializeNBT());
     }
 
@@ -196,6 +270,7 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
         buffer.set(tag.getInt("energy"));
         burn = tag.getInt("burn");
         heat = tag.getInt("heat");
+        running = tag.getBoolean("running");
         fuel.deserializeNBT(tag.getCompound("fuel"));
     }
 

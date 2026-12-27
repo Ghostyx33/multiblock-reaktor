@@ -1,23 +1,4 @@
 {
   "replace": false,
-  "values": [
-    "minecraft:gold_block",
-    "minecraft:blue_ice",
-    {
-      "id": "#forge:storage_blocks/silver",
-      "required": false
-    },
-    {
-      "id": "#forge:storage_blocks/nickel",
-      "required": false
-    },
-    {
-      "id": "#forge:storage_blocks/steel",
-      "required": false
-    },
-    {
-      "id": "#forge:storage_blocks/bronze",
-      "required": false
-    }
-  ]
+  "values": []
 }

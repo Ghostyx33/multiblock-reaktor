@@ -9,7 +9,8 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraftforge.common.extensions.IForgeMenuType;
-import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
@@ -26,16 +27,16 @@ public class Reaktor {
 
     static final RegistryObject<Block> CASING = block("casing", () -> new Block(props()));
     static final RegistryObject<Block> CORE = block("core", () -> new Block(props().lightLevel(s -> 15)));
-    static final RegistryObject<Block> CONTROLLER = block("controller", () -> new ControllerBlock(props(), Tier.BASIC));
+    static final RegistryObject<Block> CONTROLLER = block("controller", () -> new ControllerBlock(props().lightLevel(st -> st.getValue(ControllerBlock.LIT) ? 10 : 0), Tier.BASIC));
     static final RegistryObject<Block> CASING2 = block("casing2", () -> new Block(props()));
     static final RegistryObject<Block> CORE2 = block("core2", () -> new Block(props().lightLevel(s -> 15)));
-    static final RegistryObject<Block> CONTROLLER2 = block("controller2", () -> new ControllerBlock(props(), Tier.ADVANCED));
+    static final RegistryObject<Block> CONTROLLER2 = block("controller2", () -> new ControllerBlock(props().lightLevel(st -> st.getValue(ControllerBlock.LIT) ? 10 : 0), Tier.ADVANCED));
     static final RegistryObject<Block> CASING3 = block("casing3", () -> new Block(props()));
     static final RegistryObject<Block> CORE3 = block("core3", () -> new Block(props().lightLevel(s -> 15)));
-    static final RegistryObject<Block> CONTROLLER3 = block("controller3", () -> new ControllerBlock(props(), Tier.ULTIMATE));
+    static final RegistryObject<Block> CONTROLLER3 = block("controller3", () -> new ControllerBlock(props().lightLevel(st -> st.getValue(ControllerBlock.LIT) ? 10 : 0), Tier.ULTIMATE));
     static final RegistryObject<Block> CASING4 = block("casing4", () -> new Block(props()));
     static final RegistryObject<Block> CORE4 = block("core4", () -> new Block(props().lightLevel(s -> 15)));
-    static final RegistryObject<Block> CONTROLLER4 = block("controller4", () -> new ControllerBlock(props(), Tier.OMEGA));
+    static final RegistryObject<Block> CONTROLLER4 = block("controller4", () -> new ControllerBlock(props().lightLevel(st -> st.getValue(ControllerBlock.LIT) ? 10 : 0), Tier.OMEGA));
     static final RegistryObject<Block> GRAPHITE = block("graphite", () -> new Block(props()));
     static final RegistryObject<Block> REFLECTOR = block("reflector", () -> new Block(props()));
     static final RegistryObject<Block> FLUID_PORT = block("fluid_port", () -> new PortBlock(props()));
@@ -45,6 +46,7 @@ public class Reaktor {
     static final RegistryObject<Block> URANIT_BLOCK = block("uranit_block", () -> new Block(props().requiresCorrectToolForDrops()));
     static final RegistryObject<Item> RAW_URANIT = ITEMS.register("raw_uranit", () -> new Item(new Item.Properties()));
     static final RegistryObject<Item> URANIT_INGOT = ITEMS.register("uranit_ingot", () -> new Item(new Item.Properties()));
+    static final RegistryObject<Item> HANDBUCH = ITEMS.register("handbuch", () -> new GuideItem(new Item.Properties().stacksTo(1)));
     static final RegistryObject<Item> FUEL_ROD = ITEMS.register("fuel_rod", () -> new Item(new Item.Properties()));
 
     static final RegistryObject<BlockEntityType<ControllerEntity>> CONTROLLER_ENTITY = ENTITIES.register("controller",
@@ -57,6 +59,16 @@ public class Reaktor {
     static final RegistryObject<BlockEntityType<ItemPortEntity>> ITEM_PORT_ENTITY = ENTITIES.register("item_port",
             () -> BlockEntityType.Builder.of(ItemPortEntity::new, ITEM_PORT.get()).build(null));
 
+    static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, ID);
+    static final RegistryObject<CreativeModeTab> TAB = TABS.register("reaktor", () -> CreativeModeTab.builder()
+            .title(Component.literal("Multiblock Reaktor"))
+            .icon(() -> new ItemStack(CONTROLLER4.get()))
+            .displayItems((params, out) -> ITEMS.getEntries().forEach(i -> out.accept(i.get())))
+            .build());
+
+    static final RegistryObject<MenuType<ItemPortMenu>> PORT_MENU = MENUS.register("item_port",
+            () -> IForgeMenuType.create((id, inv, buf) -> new ItemPortMenu(id, inv)));
+
     static final RegistryObject<MenuType<ReactorMenu>> MENU = MENUS.register("reactor",
             () -> IForgeMenuType.create((id, inv, buf) -> new ReactorMenu(id, inv)));
 
@@ -66,13 +78,7 @@ public class Reaktor {
         ITEMS.register(bus);
         ENTITIES.register(bus);
         MENUS.register(bus);
-        bus.addListener(this::creativeTab);
-    }
-
-    private void creativeTab(BuildCreativeModeTabContentsEvent e) {
-        if (e.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
-            ITEMS.getEntries().forEach(i -> e.accept(i.get()));
-        }
+        TABS.register(bus);
     }
 
     private static BlockBehaviour.Properties props() {

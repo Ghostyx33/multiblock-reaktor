@@ -5,10 +5,10 @@ import net.minecraft.world.level.block.Block;
 // Hier kannst du die Balance anpassen
 enum Tier {
     //      Radius,   FE/t,      Speicher, max. Ausgabe, Kuehlmittel mB/t
-    BASIC(      2,     200,     1_000_000, 5_000, 1),   // 5x5x5
-    ADVANCED(   3,   2_000,    20_000_000, 200_000, 5),   // 7x7x7
-    ULTIMATE(   3,  20_000,   200_000_000, 2_000_000, 20),   // 7x7x7
-    OMEGA(      4, 200_000, 2_000_000_000, 50_000_000, 50);   // 9x9x9
+    BASIC(      2,     200,     1_000_000,      5_000,  2),
+    ADVANCED(   3,   2_000,    20_000_000,    200_000,  8),
+    ULTIMATE(   3,  20_000,   200_000_000,  2_000_000, 24),
+    OMEGA(      4, 200_000, 2_000_000_000, 50_000_000, 60);
 
     final int radius, basePower, capacity, maxOutput, coolantUse;
 
@@ -16,7 +16,8 @@ enum Tier {
         this.radius = radius;
         this.basePower = basePower;
         this.capacity = capacity;
-        this.maxOutput = maxOutput, coolantUse;
+        this.maxOutput = maxOutput;
+        this.coolantUse = coolantUse;
     }
 
     Block casing() {

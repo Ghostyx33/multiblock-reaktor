@@ -1,6 +1,7 @@
 package de.reaktor;
 
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -12,8 +13,23 @@ public class ReactorScreen extends AbstractContainerScreen<ReactorMenu> {
 
     public ReactorScreen(ReactorMenu menu, Inventory inv, Component title) {
         super(menu, inv, title);
-        imageHeight = 186;
-        inventoryLabelY = 92;
+        imageHeight = 206;
+        inventoryLabelY = 112;
+    }
+
+    private Button toggle;
+
+    @Override
+    protected void init() {
+        super.init();
+        toggle = addRenderableWidget(Button.builder(Component.literal("Start"), b -> press(0))
+                .bounds(leftPos + 8, topPos + 90, 78, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Bauen"), b -> press(1))
+                .bounds(leftPos + 90, topPos + 90, 78, 20).build());
+    }
+
+    private void press(int id) {
+        minecraft.gameMode.handleInventoryButtonClick(menu.containerId, id);
     }
 
     private void box(GuiGraphics g, int x, int y, int w, int h, int fill) {
@@ -62,7 +78,7 @@ public class ReactorScreen extends AbstractContainerScreen<ReactorMenu> {
     protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
         g.drawString(font, title, 8, 4, 0xE8EEF4, false);
         g.drawString(font, playerInventoryTitle, 8, inventoryLabelY, 0xB0BAC6, false);
-        String state = !menu.formed() ? "Unvollst." : menu.power() > 0 ? "Aktiv" : "Bereit";
+        String state = !menu.formed() ? "Fehlt: " + menu.missing() : !menu.running() ? "Aus" : menu.power() > 0 ? "Aktiv" : "Wartet";
         int color = !menu.formed() ? 0xFF6055 : menu.power() > 0 ? 0x46E678 : 0xE8C040;
         g.drawString(font, state, 73, 23, color, false);
         g.drawString(font, compact(menu.power()) + " FE/t", 73, 34, 0xE8EEF4, false);
@@ -75,6 +91,7 @@ public class ReactorScreen extends AbstractContainerScreen<ReactorMenu> {
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
         renderBackground(g);
+        toggle.setMessage(Component.literal(menu.running() ? "\u00a7cStopp" : "\u00a7aStart"));
         super.render(g, mouseX, mouseY, partial);
         renderTooltip(g, mouseX, mouseY);
         if (isHovering(152, 22, 14, 62, mouseX, mouseY))

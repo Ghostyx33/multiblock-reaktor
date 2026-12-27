@@ -10,6 +10,9 @@ import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 public class ClientSetup {
     @SubscribeEvent
     public static void setup(FMLClientSetupEvent event) {
-        event.enqueueWork(() -> MenuScreens.register(Reaktor.MENU.get(), ReactorScreen::new));
+        event.enqueueWork(() -> {
+            MenuScreens.register(Reaktor.MENU.get(), ReactorScreen::new);
+            MenuScreens.register(Reaktor.PORT_MENU.get(), ItemPortScreen::new);
+        });
     }
 }
