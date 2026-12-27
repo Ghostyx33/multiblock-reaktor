@@ -39,8 +39,22 @@ minecraft {
     }
 }
 
+repositories {
+    maven {
+        name = 'Progwml6 Maven'
+        url = uri('https://dvs1.' + 'https://progwml6.com')
+    }
+    maven {
+        name = 'ModMaven'
+        url = uri('https://modmaven.' + 'dev')
+    }
+}
+
 dependencies {
     minecraft 'net.minecraftforge:forge:1.20.1-47.3.0'
+    compileOnly fg.deobf("mezz.jei:jei-1.20.1-common-api:15.20.0.105")
+    compileOnly fg.deobf("mezz.jei:jei-1.20.1-forge-api:15.20.0.105")
+    runtimeOnly fg.deobf("mezz.jei:jei-1.20.1-forge:15.20.0.105")
 }
 
 tasks.named('processResources', ProcessResources).configure {
