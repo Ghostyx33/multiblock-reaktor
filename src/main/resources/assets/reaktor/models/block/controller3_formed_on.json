@@ -1,0 +1,1 @@
+{"parent": "minecraft:block/orientable", "textures": {"front": "reaktor:block/controller3_formed_on", "side": "reaktor:block/formed3_mm", "top": "reaktor:block/formed3_mm"}}

@@ -26,7 +26,7 @@ import java.util.List;
 @JeiPlugin
 public class JeiSupport implements IModPlugin {
     // Ein Eintrag ist entweder ein Block oder eine Fluessigkeit
-    record Entry(ItemStack block, Fluid fluid, String text) {}
+    record Entry(ItemStack block, Fluid fluid, Component text) {}
 
     static final RecipeType<Entry> COOLING = RecipeType.create(Reaktor.ID, "cooling", Entry.class);
     static final RecipeType<Entry> BOOST = RecipeType.create(Reaktor.ID, "boost", Entry.class);
@@ -38,8 +38,8 @@ public class JeiSupport implements IModPlugin {
     public void registerCategories(IRecipeCategoryRegistration r) {
         IGuiHelper gui = r.getJeiHelpers().getGuiHelper();
         r.addRecipeCategories(
-                new Category(gui, COOLING, "Reaktor-K\u00fchlung", new ItemStack(Reaktor.FLUID_PORT.get())),
-                new Category(gui, BOOST, "Reaktor-Verst\u00e4rker", new ItemStack(Reaktor.REFLECTOR.get())));
+                new Category(gui, COOLING, Component.translatable("reaktor.jei.cooling"), new ItemStack(Reaktor.FLUID_PORT.get())),
+                new Category(gui, BOOST, Component.translatable("reaktor.jei.boost"), new ItemStack(Reaktor.REFLECTOR.get())));
     }
 
     // Liest die Tags aus, dadurch erscheinen auch Eintraege aus anderen Mods
@@ -48,13 +48,13 @@ public class JeiSupport implements IModPlugin {
         List<Entry> cooling = new ArrayList<>();
         for (int i = 0; i < Tags.COOLANTS.size(); i++)
             for (var holder : BuiltInRegistries.FLUID.getTagOrEmpty(Tags.COOLANTS.get(i)))
-                cooling.add(new Entry(ItemStack.EMPTY, holder.value(), "Leistung " + Tags.COOLING[i] + "%"));
+                cooling.add(new Entry(ItemStack.EMPTY, holder.value(), Component.translatable("reaktor.jei.output", Tags.COOLING[i])));
         r.addRecipes(COOLING, cooling);
 
         List<Entry> boost = new ArrayList<>();
         Tags.boosters().forEach((block, bonus) -> {
             ItemStack stack = new ItemStack(block);
-            if (!stack.isEmpty()) boost.add(new Entry(stack, null, "+" + bonus + "% Strom"));
+            if (!stack.isEmpty()) boost.add(new Entry(stack, null, Component.translatable("reaktor.jei.bonus", bonus)));
         });
         r.addRecipes(BOOST, boost);
     }
@@ -70,9 +70,9 @@ public class JeiSupport implements IModPlugin {
         private final Component title;
         private final IDrawable background, icon;
 
-        Category(IGuiHelper gui, RecipeType<Entry> type, String title, ItemStack icon) {
+        Category(IGuiHelper gui, RecipeType<Entry> type, Component title, ItemStack icon) {
             this.type = type;
-            this.title = Component.literal(title);
+            this.title = title;
             this.background = gui.createBlankDrawable(140, 24);
             this.icon = gui.createDrawableItemStack(icon);
         }

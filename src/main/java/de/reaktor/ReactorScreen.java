@@ -8,7 +8,6 @@ import net.minecraft.world.entity.player.Inventory;
 import java.util.Locale;
 
 public class ReactorScreen extends AbstractContainerScreen<ReactorMenu> {
-    private static final String[] COOLANT = { "Normal", "Gut", "Extrem" };
     private static final int[] COOLANT_COLOR = { 0xFF2F7FE8, 0xFFE8B030, 0xFF78ECF4 };
 
     public ReactorScreen(ReactorMenu menu, Inventory inv, Component title) {
@@ -22,9 +21,9 @@ public class ReactorScreen extends AbstractContainerScreen<ReactorMenu> {
     @Override
     protected void init() {
         super.init();
-        toggle = addRenderableWidget(Button.builder(Component.literal("Start"), b -> press(0))
+        toggle = addRenderableWidget(Button.builder(Component.translatable("reaktor.gui.start"), b -> press(0))
                 .bounds(leftPos + 8, topPos + 90, 78, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Bauen"), b -> press(1))
+        addRenderableWidget(Button.builder(Component.translatable("reaktor.gui.build"), b -> press(1))
                 .bounds(leftPos + 90, topPos + 90, 78, 20).build());
     }
 
@@ -78,23 +77,24 @@ public class ReactorScreen extends AbstractContainerScreen<ReactorMenu> {
     protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
         g.drawString(font, title, 8, 4, 0xE8EEF4, false);
         g.drawString(font, playerInventoryTitle, 8, inventoryLabelY, 0xB0BAC6, false);
-        String state = !menu.formed() ? "Fehlt: " + menu.missing() : !menu.running() ? "Aus" : menu.power() > 0 ? "Aktiv" : "Wartet";
+        Component state = !menu.formed() ? Component.translatable("reaktor.gui.missing", menu.missing()) : !menu.running() ? Component.translatable("reaktor.gui.off")
+                : menu.power() > 0 ? Component.translatable("reaktor.gui.active") : Component.translatable("reaktor.gui.waiting");
         int color = !menu.formed() ? 0xFF6055 : menu.power() > 0 ? 0x46E678 : 0xE8C040;
         g.drawString(font, state, 73, 23, color, false);
         g.drawString(font, compact(menu.power()) + " FE/t", 73, 34, 0xE8EEF4, false);
         g.drawString(font, "Bonus +" + menu.bonus() + "%", 73, 45, 0x9AD8FF, false);
         // Zeigt den Tankinhalt an, auch wenn der Reaktor gerade steht
-        String cool = menu.tankAmount() < 0 ? "Kein Port"
-                : menu.tankAmount() == 0 || menu.tankQuality() < 0 ? "Tank leer"
-                : "K\u00fchlt " + Tags.COOLING[menu.tankQuality()] + "%";
+        Component cool = menu.tankAmount() < 0 ? Component.translatable("reaktor.gui.noport")
+                : menu.tankAmount() == 0 || menu.tankQuality() < 0 ? Component.translatable("reaktor.gui.empty")
+                : Component.translatable("reaktor.gui.cooling", Tags.COOLING[menu.tankQuality()]);
         g.drawString(font, cool, 73, 56, 0x9AD8FF, false);
-        g.drawString(font, "Hitze " + menu.heat() + "%", 73, 66, 0xB0BAC6, false);
+        g.drawString(font, Component.translatable("reaktor.gui.heat", menu.heat()), 73, 66, 0xB0BAC6, false);
     }
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
         renderBackground(g);
-        toggle.setMessage(Component.literal(menu.running() ? "\u00a7cStopp" : "\u00a7aStart"));
+        toggle.setMessage(menu.running() ? Component.translatable("reaktor.gui.stop") : Component.translatable("reaktor.gui.start"));
         super.render(g, mouseX, mouseY, partial);
         renderTooltip(g, mouseX, mouseY);
         if (isHovering(152, 22, 14, 62, mouseX, mouseY))

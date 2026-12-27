@@ -43,6 +43,8 @@ public class Reaktor {
     static final RegistryObject<Block> REFLECTOR = block("reflector", () -> new Block(props()));
     static final RegistryObject<Block> FLUID_PORT = block("fluid_port", () -> new PortBlock(props()));
     static final RegistryObject<Block> ITEM_PORT = block("item_port", () -> new ItemPortBlock(props()));
+    static final RegistryObject<Block> ENERGY_PORT = block("energy_port", () -> new EnergyPortBlock(props()));
+    static final RegistryObject<Block> MONITOR = block("monitor", () -> new MonitorBlock(props()));
     static final RegistryObject<Block> URANIT_ORE = block("uranit_ore", () -> new DropExperienceBlock(ore(3.0f), UniformInt.of(2, 5)));
     static final RegistryObject<Block> DEEPSLATE_URANIT_ORE = block("deepslate_uranit_ore", () -> new DropExperienceBlock(ore(4.5f), UniformInt.of(2, 5)));
     static final RegistryObject<Block> URANIT_BLOCK = block("uranit_block", () -> new Block(props().requiresCorrectToolForDrops()));
@@ -63,10 +65,16 @@ public class Reaktor {
 
     static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, ID);
     static final RegistryObject<CreativeModeTab> TAB = TABS.register("reaktor", () -> CreativeModeTab.builder()
-            .title(Component.literal("Multiblock Reaktor"))
+            .title(Component.translatable("reaktor.tab"))
             .icon(() -> new ItemStack(CONTROLLER4.get()))
             .displayItems((params, out) -> ITEMS.getEntries().forEach(i -> out.accept(i.get())))
             .build());
+
+    static final RegistryObject<BlockEntityType<EnergyPortEntity>> ENERGY_PORT_ENTITY = ENTITIES.register("energy_port",
+            () -> BlockEntityType.Builder.of(EnergyPortEntity::new, ENERGY_PORT.get()).build(null));
+
+    static final RegistryObject<BlockEntityType<MonitorEntity>> MONITOR_ENTITY = ENTITIES.register("monitor",
+            () -> BlockEntityType.Builder.of(MonitorEntity::new, MONITOR.get()).build(null));
 
     static final RegistryObject<MenuType<ItemPortMenu>> PORT_MENU = MENUS.register("item_port",
             () -> IForgeMenuType.create((id, inv, buf) -> new ItemPortMenu(id, inv)));

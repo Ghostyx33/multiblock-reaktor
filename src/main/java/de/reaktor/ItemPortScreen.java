@@ -25,10 +25,10 @@ public class ItemPortScreen extends AbstractContainerScreen<ItemPortMenu> {
     @Override
     protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
         g.drawString(font, title, 8, 4, 0xE8EEF4, false);
-        g.drawString(font, "Vorrat", 8, 24, 0xB0BAC6, false);
-        g.drawString(font, menu.connected() ? "Verbunden" : "Kein Reaktor", 8, 58,
+        g.drawString(font, Component.translatable("reaktor.gui.stock"), 8, 24, 0xB0BAC6, false);
+        g.drawString(font, menu.connected() ? Component.translatable("reaktor.gui.connected") : Component.translatable("reaktor.gui.noreactor"), 8, 58,
                 menu.connected() ? 0x46E678 : 0xFF6055, false);
-        g.drawString(font, "Im Controller: " + menu.rods(), 8, 69, 0xE8EEF4, false);
+        g.drawString(font, Component.translatable("reaktor.gui.incontroller", menu.rods()), 8, 69, 0xE8EEF4, false);
     }
 
     @Override

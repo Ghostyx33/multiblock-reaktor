@@ -15,4 +15,9 @@ public class ClientSetup {
             MenuScreens.register(Reaktor.PORT_MENU.get(), ItemPortScreen::new);
         });
     }
+
+    @SubscribeEvent
+    public static void renderers(net.minecraftforge.client.event.EntityRenderersEvent.RegisterRenderers event) {
+        event.registerBlockEntityRenderer(Reaktor.MONITOR_ENTITY.get(), MonitorRenderer::new);
+    }
 }

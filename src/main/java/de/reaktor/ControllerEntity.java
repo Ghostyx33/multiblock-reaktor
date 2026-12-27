@@ -16,6 +16,7 @@ import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.energy.EnergyStorage;
+import net.minecraftforge.energy.IEnergyStorage;
 import net.minecraftforge.items.ItemStackHandler;
 import net.minecraftforge.fluids.capability.IFluidHandler;
 import java.util.ArrayList;
@@ -32,7 +33,14 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
     static final int TICKS_PER_ROD = 1200;
 
     private static class Buffer extends EnergyStorage {
+        long sent;
         Buffer(Tier t) { super(t.capacity, 0, t.maxOutput); }
+        @Override
+        public int extractEnergy(int amount, boolean simulate) {
+            int taken = super.extractEnergy(amount, simulate);
+            if (!simulate) sent += taken;
+            return taken;
+        }
         void generate(int fe) { energy = Math.min(capacity, energy + fe); }
         void set(int fe) { energy = fe; }
     }
@@ -91,9 +99,12 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
     }
 
     private record Scan(BlockPos center, int wrong, int bonus, BlockPos bad, String expected,
-                        BlockPos fluidPort, ItemPortEntity itemPort) {}
+                        BlockPos fluidPort, ItemPortEntity itemPort, EnergyPortEntity energyPort,
+                        List<BlockPos> monitors) {}
 
     private BlockPos center;            // Mitte der zuletzt erkannten Struktur
+    private BlockPos energyPos;
+    private final List<BlockPos> monitors = new ArrayList<>();
     private BlockPos bad;               // erster falscher Block
     private String expected = "";
 
@@ -122,12 +133,15 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
         return n;
     }
 
-    private Scan scan(BlockPos c, Map<Block, Integer> boosters) {
+    private Scan scan(BlockPos c, Map<Block, Integer> boosters, int limit) {
         int r = tier.radius, wrong = 0, sum = 0;
         BlockPos firstBad = null, fluidPort = null;
         ItemPortEntity itemPort = null;
+        EnergyPortEntity energyPort = null;
         String want = "";
+        List<BlockPos> screens = new ArrayList<>();
         for (BlockPos p : BlockPos.betweenClosed(c.offset(-r, -r, -r), c.offset(r, r, r))) {
+            if (wrong > limit) break;   // schlechter als der bisher beste
             if (p.equals(worldPosition)) continue;
             BlockState s = level.getBlockState(p);
             String problem = null;
@@ -135,14 +149,16 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
                 if (s.is(tier.casing())) continue;
                 boolean portLayer = p.getY() > c.getY() - r;   // Ports nie in die unterste Ebene
                 if (portLayer && itemPort == null && level.getBlockEntity(p) instanceof ItemPortEntity port) itemPort = port;
+                else if (portLayer && energyPort == null && level.getBlockEntity(p) instanceof EnergyPortEntity port) energyPort = port;
                 else if (portLayer && fluidPort == null && s.is(Reaktor.FLUID_PORT.get())) fluidPort = p.immutable();
-                else problem = "Geh\u00e4use";
+                else if (portLayer && s.is(Reaktor.MONITOR.get())) screens.add(p.immutable());
+                else problem = "reaktor.need.casing";
             } else if (isColumn(p, c)) {
-                if (!s.is(tier.core())) problem = "Reaktorkern";
+                if (!s.is(tier.core())) problem = "reaktor.need.core";
             } else if (boosters.containsKey(s.getBlock())) {
                 sum += boosters.get(s.getBlock());
             } else if (!s.isAir()) {
-                problem = "Luft oder Verst\u00e4rker";
+                problem = "reaktor.need.inside";
             }
             if (problem != null) {
                 wrong++;
@@ -152,14 +168,14 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
                 }
             }
         }
-        return new Scan(c.immutable(), wrong, sum, firstBad, want, fluidPort, itemPort);
+        return new Scan(c.immutable(), wrong, sum, firstBad, want, fluidPort, itemPort, energyPort, screens);
     }
 
     // Der Controller darf ueberall in der Huelle sitzen, nur nicht in der untersten Ebene
     private Scan findStructure() {
         Map<Block, Integer> boosters = Tags.boosters();
         if (center != null) {
-            Scan cached = scan(center, boosters);
+            Scan cached = scan(center, boosters, 0);
             if (cached.wrong() == 0) return cached;
         }
         int r = tier.radius, most = 0;
@@ -177,11 +193,11 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
                 }
         Scan best = null;
         for (BlockPos c : candidates) {
-            Scan s = scan(c, boosters);
+            Scan s = scan(c, boosters, best == null ? Integer.MAX_VALUE : best.wrong());
             if (best == null || s.wrong() < best.wrong()) best = s;
             if (s.wrong() == 0) break;
         }
-        return best != null ? best : scan(defaultCenter(), boosters);
+        return best != null ? best : scan(defaultCenter(), boosters, Integer.MAX_VALUE);
     }
 
     private void checkStructure() {
@@ -197,7 +213,19 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
         ports.clear();
         if (s.fluidPort() != null) ports.add(s.fluidPort());
         if (s.itemPort() != null) s.itemPort().controller = worldPosition;
+        for (BlockPos old : monitors)   // entfernte Monitore zuruecksetzen
+            if (!s.monitors().contains(old) && level.getBlockEntity(old) instanceof MonitorEntity m)
+                m.show(0, 0, 0, 0, MonitorEntity.BROKEN);
+        monitors.clear();
+        monitors.addAll(s.monitors());
+        energyPos = null;
+        if (s.energyPort() != null) {
+            s.energyPort().controller = worldPosition;
+            if (formed) energyPos = s.energyPort().getBlockPos();
+        }
         setCasings(center, formed);
+        if (getBlockState().getValue(ControllerBlock.FORMED) != formed)
+            level.setBlock(worldPosition, getBlockState().setValue(ControllerBlock.FORMED, formed), 3);
         if (formed && !was) announce();
         if (formed != was) setChanged();
     }
@@ -219,6 +247,8 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
     }
 
     void clearCasings() {
+        for (BlockPos pos : monitors)
+            if (level.getBlockEntity(pos) instanceof MonitorEntity m) m.show(0, 0, 0, 0, MonitorEntity.BROKEN);
         if (center != null) setCasings(center, false);
     }
 
@@ -233,7 +263,7 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
         server.playSound(null, worldPosition, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 1f, 1f);
         for (ServerPlayer player : server.players())
             if (player.blockPosition().closerThan(worldPosition, 24))
-                player.displayClientMessage(Component.literal("\u00a7aMultiblock-Reaktor vollst\u00e4ndig!"), true);
+                player.displayClientMessage(Component.translatable("reaktor.formed").withStyle(net.minecraft.ChatFormatting.GREEN), true);
     }
 
     // Baut Huelle und Kernsaeule aus dem Inventar des Spielers (Kreativ: gratis)
@@ -245,7 +275,11 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
         BlockPos fluidSpot = c.relative(facing.getOpposite(), r);
         BlockPos itemSpot = c.relative(facing.getClockWise(), r);
         boolean needFluid = ports.isEmpty();
+        BlockPos energySpot = c.relative(facing.getCounterClockWise(), r);
+        boolean needEnergy = energyPos == null;
         boolean needItem = true;
+        boolean needMonitor = monitors.isEmpty();
+        BlockPos monitorSpot = c.relative(facing, r).above();
         for (BlockPos p : BlockPos.betweenClosed(c.offset(-r, -r, -r), c.offset(r, r, r)))
             if (level.getBlockEntity(p) instanceof ItemPortEntity) needItem = false;
         int placed = 0, lacking = 0;
@@ -256,15 +290,18 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
             Block block = shell ? tier.casing() : tier.core();
             if (needFluid && p.equals(fluidSpot) && has(player, Reaktor.FLUID_PORT.get())) block = Reaktor.FLUID_PORT.get();
             if (needItem && p.equals(itemSpot) && has(player, Reaktor.ITEM_PORT.get())) block = Reaktor.ITEM_PORT.get();
+            if (needEnergy && p.equals(energySpot) && has(player, Reaktor.ENERGY_PORT.get())) block = Reaktor.ENERGY_PORT.get();
+            if (needMonitor && p.equals(monitorSpot) && has(player, Reaktor.MONITOR.get())) block = Reaktor.MONITOR.get();
             if (take(player, block)) {
-                level.setBlockAndUpdate(p.immutable(), block.defaultBlockState());
+                BlockState placedState = block.defaultBlockState();
+                if (block == Reaktor.MONITOR.get()) placedState = placedState.setValue(MonitorBlock.FACING, facing);
+                level.setBlockAndUpdate(p.immutable(), placedState);
                 placed++;
             } else {
                 lacking++;
             }
         }
-        player.displayClientMessage(Component.literal(placed + " Bl\u00f6cke gebaut"
-                + (lacking > 0 ? ", " + lacking + " fehlen im Inventar" : "")), false);
+        player.displayClientMessage(Component.translatable("reaktor.built", placed, lacking), false);
         checkStructure();
         explain(player);
     }
@@ -272,8 +309,7 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
     // Sagt, wo der erste Fehler liegt
     void explain(Player player) {
         if (formed || bad == null) return;
-        player.displayClientMessage(Component.literal("Fehler bei " + bad.getX() + " " + bad.getY() + " "
-                + bad.getZ() + ": hier geh\u00f6rt " + expected + " hin"), false);
+        player.displayClientMessage(Component.translatable("reaktor.error", bad.getX(), bad.getY(), bad.getZ(), Component.translatable(expected)), false);
     }
 
     private static boolean has(Player player, Block block) {
@@ -303,7 +339,7 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
         }
         output = 0;
         cooling = -1;
-        if (running && formed && buffer.getEnergyStored() < tier.capacity
+        if (running && formed && !level.hasNeighborSignal(worldPosition) && buffer.getEnergyStored() < tier.capacity
                 && (burn > 0 || !fuel.extractItem(0, 1, false).isEmpty())) {
             if (burn == 0) burn = TICKS_PER_ROD;
             burn--;
@@ -321,6 +357,16 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
         if (getBlockState().getValue(ControllerBlock.LIT) != lit)
             level.setBlock(worldPosition, getBlockState().setValue(ControllerBlock.LIT, lit), 3);
         pushEnergy();
+        if (timer % 10 == 0) updateMonitors();
+        buffer.sent = 0;
+    }
+
+    private void updateMonitors() {
+        int state = !formed ? MonitorEntity.BROKEN : !running ? MonitorEntity.OFF
+                : output > 0 ? MonitorEntity.ACTIVE : MonitorEntity.WAITING;
+        for (BlockPos pos : monitors)
+            if (level.getBlockEntity(pos) instanceof MonitorEntity m)
+                m.show(output, (int) Math.min(Integer.MAX_VALUE, buffer.sent), buffer.getEnergyStored(), tier.capacity, state);
     }
 
     private PortEntity port() {
@@ -343,17 +389,26 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
         return -1;
     }
 
+    IEnergyStorage energy() { return buffer; }
+
     private void pushEnergy() {
         int[] budget = { tier.maxOutput };
+        pushFrom(worldPosition, budget);
+        if (energyPos != null && level.getBlockEntity(energyPos) instanceof EnergyPortEntity)
+            pushFrom(energyPos, budget);
+    }
+
+    private void pushFrom(BlockPos from, int[] budget) {
         for (Direction dir : Direction.values()) {
-            BlockEntity other = level.getBlockEntity(worldPosition.relative(dir));
-            if (other == null) continue;
+            BlockEntity other = level.getBlockEntity(from.relative(dir));
+            if (other == null || other == this || other instanceof EnergyPortEntity) continue;
             other.getCapability(ForgeCapabilities.ENERGY, dir.getOpposite()).ifPresent(target -> {
                 int offer = Math.min(budget[0], buffer.getEnergyStored());
                 int taken = target.receiveEnergy(offer, false);
                 if (taken > 0) {
                     budget[0] -= taken;
                     buffer.set(buffer.getEnergyStored() - taken);
+                    buffer.sent += taken;
                     setChanged();
                 }
             });

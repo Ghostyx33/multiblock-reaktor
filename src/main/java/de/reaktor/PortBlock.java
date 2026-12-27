@@ -27,7 +27,7 @@ public class PortBlock extends PortCasing implements EntityBlock {
             return InteractionResult.sidedSuccess(level.isClientSide);
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof PortEntity port) {
             var fluid = port.tank.getFluid();
-            player.displayClientMessage(fluid.isEmpty() ? Component.literal("Tank leer")
+            player.displayClientMessage(fluid.isEmpty() ? Component.translatable("reaktor.port.empty")
                     : fluid.getDisplayName().copy().append(": " + fluid.getAmount() + " mB"), true);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);

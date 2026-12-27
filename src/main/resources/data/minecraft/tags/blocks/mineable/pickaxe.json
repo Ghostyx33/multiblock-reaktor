@@ -1,8 +1,1 @@
-{
-  "replace": false,
-  "values": [
-    "reaktor:uranit_ore",
-    "reaktor:deepslate_uranit_ore",
-    "reaktor:uranit_block"
-  ]
-}
+{"replace": false, "values": ["reaktor:casing", "reaktor:core", "reaktor:controller", "reaktor:casing2", "reaktor:core2", "reaktor:controller2", "reaktor:casing3", "reaktor:core3", "reaktor:controller3", "reaktor:casing4", "reaktor:core4", "reaktor:controller4", "reaktor:graphite", "reaktor:reflector", "reaktor:fluid_port", "reaktor:item_port", "reaktor:energy_port", "reaktor:uranit_ore", "reaktor:deepslate_uranit_ore", "reaktor:uranit_block", "reaktor:monitor"]}

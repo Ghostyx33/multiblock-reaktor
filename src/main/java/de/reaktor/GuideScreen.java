@@ -15,7 +15,7 @@ import java.util.List;
 // Aufgeschlagenes Buch: links Text, rechts Bild, Rezept oder Liste
 public class GuideScreen extends Screen {
     private interface Visual { void draw(GuiGraphics g, int x, int y); }
-    private record Spread(int chapter, String title, String text, Visual visual) {}
+    private record Spread(int chapter, String key, Visual visual) {}
     private record Chapter(String name, ItemLike icon) {}
 
     private final List<Chapter> chapters = new ArrayList<>();
@@ -24,30 +24,35 @@ public class GuideScreen extends Screen {
     private int page, left, top, mx, my;
 
     private GuideScreen() {
-        super(Component.literal("Reaktor-Handbuch"));
-        chapter("Willkommen", Reaktor.HANDBUCH.get());
-        add("Willkommen", "Dieses Buch erkl\u00e4rt den Multiblock-Reaktor.\n\nOben w\u00e4hlst du ein Kapitel, unten bl\u00e4tterst du um.\n\nFahre \u00fcber ein Bild, um den Namen zu sehen.", recipe("handbuch"));
-        chapter("Uranit", Reaktor.URANIT_INGOT.get());
-        add("Uranit finden", "H\u00f6he -64 bis 32.\nDu brauchst mindestens eine Eisenspitzhacke.\n\nNur in neu erzeugten Chunks!\n\nRoh-Uranit im Ofen oder Schmelzofen zu Barren brennen.", recipe("fuel_rod"));
-        chapter("Aufbau", Reaktor.CASING.get());
-        add("Aufbau 5x5x5", "H\u00fclle: Geh\u00e4use.\n\nKerne: S\u00e4ule genau in der Mitte, Ebene 2 bis 4.\n\nController: \u00fcberall in der H\u00fclle, nur nicht ganz unten.\n\nRest innen: Luft oder Verst\u00e4rker.", this::layers);
-        add("Schritt f\u00fcr Schritt", "1. Boden 5x5 legen.\n2. W\u00e4nde hochziehen.\n3. Drei Kerne in der Mitte stapeln.\n4. Controller und Ports einsetzen.\n5. Verst\u00e4rker f\u00fcllen.\n6. Deckel schlie\u00dfen.\n\nFertig: Funken, Ton, und die H\u00fclle leuchtet.", this::layers);
-        add("Selbstbau", "Geh\u00e4use auf den Boden setzen, Controller obendrauf. Dann 'Bauen' dr\u00fccken.\n\nEr nimmt Bl\u00f6cke aus deinem Inventar.\n\nFehlt etwas, nennt der Chat die Position.", recipe("controller"));
-        chapter("Stufen", Reaktor.CONTROLLER4.get());
-        add("Vier Stufen", "Normal 5x5x5\n3 Kerne, 200 FE/t\n\nElite 7x7x7\n5 Kerne, 2.000 FE/t\n\nUltimate 7x7x7\n5 Kerne, 20.000 FE/t\n\nOmega 9x9x9\n7 Kerne, 200.000 FE/t", recipe("controller2"));
-        add("Ultimate & Omega", "Jede Stufe braucht Controller, Kern und Geh\u00e4use der Stufe davor.\n\nMische keine Stufen in einem Reaktor.", recipe("controller4"));
-        chapter("Bedienung", Reaktor.FUEL_ROD.get());
-        add("Start & Brennstoff", "Brennstab in den Controller legen und 'Start' dr\u00fccken.\n\n1 Stab h\u00e4lt 60 Sekunden.\n\nStromkabel direkt an den Controller anschlie\u00dfen.", recipe("fuel_rod"));
-        add("Item-Port", "Ersetzt 1 Geh\u00e4use.\n\nNicht in die unterste Ebene!\n9 Pl\u00e4tze Vorrat, f\u00fcllt den Controller von selbst nach.\n\nTrichter und Rohre gehen auch.", recipe("item_port"));
-        chapter("K\u00fchlung", Reaktor.FLUID_PORT.get());
-        add("Fluid-Port", "Ersetzt 1 Geh\u00e4use.\nTank: 16.000 mB.\nNicht ganz unten!\n\nWasser: 100 %\nNatrium: 130 %\nCryotheum: 160 %\n\nOhne K\u00fchlung sinkt die Leistung auf 50 %.", recipe("fluid_port"));
-        chapter("Verst\u00e4rker", Reaktor.REFLECTOR.get());
+        super(Component.translatable("reaktor.book.title"));
+        chapter("welcome", Reaktor.HANDBUCH.get());
+        add("welcome", recipe("handbuch"));
+        chapter("uranium", Reaktor.URANIT_INGOT.get());
+        add("ore", recipe("fuel_rod"));
+        chapter("build", Reaktor.CASING.get());
+        add("layout", this::layers);
+        add("steps", this::layers);
+        add("auto", recipe("controller"));
+        chapter("tiers", Reaktor.CONTROLLER4.get());
+        add("tiers", recipe("controller2"));
+        add("upgrade", recipe("controller3"));
+        add("omega", recipe("controller4"));
+        chapter("use", Reaktor.FUEL_ROD.get());
+        add("start", recipe("fuel_rod"));
+        add("itemport", recipe("item_port"));
+        add("energyport", recipe("energy_port"));
+        add("monitor", recipe("monitor"));
+        chapter("cooling", Reaktor.FLUID_PORT.get());
+        add("fluidport", recipe("fluid_port"));
+        chapter("boost", Reaktor.REFLECTOR.get());
+        add("graphite", recipe("graphite"));
+        add("reflector", recipe("reflector"));
         List<ItemStack> stacks = new ArrayList<>();
         List<Integer> values = new ArrayList<>();
         Tags.boosters().forEach((b, v) -> { stacks.add(new ItemStack(b)); values.add(v); });
         for (int start = 0; start < stacks.size(); start += 16) {
             int from = start;
-            add("Verst\u00e4rker", "Jeder Block innen erh\u00f6ht den Strom um seinen Wert.\n\nDie Werte addieren sich. Du darfst beliebig mischen.\n\nBl\u00f6cke aus anderen Mods erscheinen nur, wenn der Mod installiert ist.",
+            add("boosters",
                 (g, x, y) -> {
                     for (int i = from; i < Math.min(from + 16, stacks.size()); i++) {
                         int cx = x + ((i - from) % 2) * 64, cy = y + ((i - from) / 2) * 18;
@@ -62,8 +67,8 @@ public class GuideScreen extends Screen {
 
     private void chapter(String name, ItemLike icon) { chapters.add(new Chapter(name, icon)); }
 
-    private void add(String title, String text, Visual visual) {
-        spreads.add(new Spread(chapters.size() - 1, title, text, visual));
+    private void add(String key, Visual visual) {
+        spreads.add(new Spread(chapters.size() - 1, key, visual));
     }
 
     private void item(GuiGraphics g, ItemStack stack, int x, int y) {
@@ -79,7 +84,7 @@ public class GuideScreen extends Screen {
             if (found.isEmpty()) return;
             var recipe = found.get();
             int width = recipe instanceof ShapedRecipe shaped ? shaped.getWidth() : 3;
-            g.drawString(font, "Rezept", x + 46, y + 4, 0x6B4A1E, false);
+            g.drawString(font, Component.translatable("reaktor.book.recipe"), x + 46, y + 4, 0x6B4A1E, false);
             var inputs = recipe.getIngredients();
             for (int i = 0; i < 9; i++) slot(g, x + 37 + (i % 3) * 19, y + 20 + (i / 3) * 19);
             for (int i = 0; i < inputs.size(); i++) {
@@ -113,11 +118,11 @@ public class GuideScreen extends Screen {
                 }
         }
         int lx = x + 74, ly = y + 100;
-        String[] names = { "Geh\u00e4use", "Kern", "Controller", "Verst\u00e4rker" };
+        String[] names = { "casing", "core", "controller", "booster" };
         int[] colors = { 0xFF8A929C, 0xFF2E9E5B, 0xFFE0A030, 0xFF8FD4E8 };
         for (int i = 0; i < 4; i++) {
             g.fill(lx, ly + i * 11, lx + 7, ly + 7 + i * 11, colors[i]);
-            g.drawString(font, names[i], lx + 10, ly + i * 11, 0x302A20, false);
+            g.drawString(font, Component.translatable("reaktor.legend." + names[i]), lx + 10, ly + i * 11, 0x302A20, false);
         }
     }
 
@@ -156,11 +161,11 @@ public class GuideScreen extends Screen {
             g.renderItem(new ItemStack(chapters.get(i).icon()), x, top - 19);
             if (i == s.chapter()) g.fill(x - 4, top - 1, x + 20, top + 2, 0xFF46E678);
             if (mouseX >= x - 4 && mouseX < x + 20 && mouseY >= top - 22 && mouseY < top)
-                g.renderTooltip(font, Component.literal(chapters.get(i).name()), mouseX, mouseY);
+                g.renderTooltip(font, Component.translatable("reaktor.book.chapter." + chapters.get(i).name()), mouseX, mouseY);
         }
-        g.drawString(font, "\u00a7l" + s.title(), left + 14, top + 13, 0x1B4D2A, false);
+        g.drawString(font, Component.translatable("reaktor.book." + s.key() + ".title").withStyle(net.minecraft.ChatFormatting.BOLD), left + 14, top + 13, 0x1B4D2A, false);
         g.fill(left + 14, top + 24, left + 140, top + 25, 0xFF9C8B62);
-        g.drawWordWrap(font, Component.literal(s.text()), left + 14, top + 30, 128, 0x302A20);
+        g.drawWordWrap(font, Component.translatable("reaktor.book." + s.key() + ".text"), left + 14, top + 30, 128, 0x302A20);
         s.visual().draw(g, left + 164, top + 14);
         g.drawCenteredString(font, (page + 1) + " / " + spreads.size(), left + 155, top + 201, 0xFFFFFF);
         if (!hovered.isEmpty()) g.renderTooltip(font, hovered, mouseX, mouseY);
