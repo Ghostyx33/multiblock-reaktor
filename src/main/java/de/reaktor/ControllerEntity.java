@@ -62,6 +62,9 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
     private final List<BlockPos> ports = new ArrayList<>();
     private boolean formed, running;
     private boolean auto, paused;
+    private int humTimer;
+    private int autoStop = 75, autoStart = 25;   // Grenzen der Automatik in Prozent
+    private int needCasing, needCore;
     private int missing;
 
     // Werte fuer das Interface; grosse Zahlen werden in zwei 16-Bit-Haelften gesendet
@@ -80,6 +83,12 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
                 case 14 -> missing;
                 case 15 -> auto ? 1 : 0;
                 case 16 -> paused ? 1 : 0;
+                case 17 -> needCasing;
+                case 18 -> needCore;
+                case 19 -> Math.max(0, missing - needCasing - needCore);
+                case 20 -> tier.ordinal();
+                case 21 -> autoStop;
+                case 22 -> autoStart;
                 case 11 -> port() == null ? -1 : port().tank.getFluidAmount();   // -1 = kein Tank
                 case 12 -> port() == null ? -1 : Tags.coolant(port().tank.getFluid());
                 default -> 0;
@@ -105,7 +114,7 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
 
     private record Scan(BlockPos center, int wrong, int bonus, BlockPos bad, String expected,
                         BlockPos fluidPort, ItemPortEntity itemPort, EnergyPortEntity energyPort,
-                        List<BlockPos> monitors) {}
+                        List<BlockPos> monitors, int needCasing, int needCore) {}
 
     private BlockPos center;            // Mitte der zuletzt erkannten Struktur
     private BlockPos energyPos;
@@ -144,6 +153,7 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
         ItemPortEntity itemPort = null;
         EnergyPortEntity energyPort = null;
         String want = "";
+        int needCasing = 0, needCore = 0;
         List<BlockPos> screens = new ArrayList<>();
         for (BlockPos p : BlockPos.betweenClosed(c.offset(-r, -r, -r), c.offset(r, r, r))) {
             if (wrong > limit) break;   // schlechter als der bisher beste
@@ -167,13 +177,15 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
             }
             if (problem != null) {
                 wrong++;
+                if (s.canBeReplaced() && problem.equals("reaktor.need.casing")) needCasing++;
+                if (s.canBeReplaced() && problem.equals("reaktor.need.core")) needCore++;
                 if (firstBad == null) {
                     firstBad = p.immutable();
                     want = problem;
                 }
             }
         }
-        return new Scan(c.immutable(), wrong, sum, firstBad, want, fluidPort, itemPort, energyPort, screens);
+        return new Scan(c.immutable(), wrong, sum, firstBad, want, fluidPort, itemPort, energyPort, screens, needCasing, needCore);
     }
 
     // Der Controller darf ueberall in der Huelle sitzen, nur nicht in der untersten Ebene
@@ -212,6 +224,8 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
         center = s.center();
         formed = s.wrong() == 0;
         missing = Math.min(s.wrong(), 30_000);
+        needCasing = s.needCasing();
+        needCore = s.needCore();
         bonus = formed ? s.bonus() : 0;
         bad = s.bad();
         expected = s.expected();
@@ -387,6 +401,55 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
         return false;
     }
 
+    // Start bleibt immer mindestens 5 % unter Stopp
+    void setLimits(int stop, int start) {
+        autoStop = Math.max(10, Math.min(100, stop));
+        autoStart = Math.max(0, Math.min(autoStop - 5, start));
+        setChanged();
+    }
+
+    int autoStop() { return autoStop; }
+    int autoStart() { return autoStart; }
+
+    // Raeumt den Reaktor zurueck ins Inventar; Verstaerker nur bei vollstaendigem Reaktor
+    void dismantle(ServerPlayer player) {
+        checkStructure();
+        boolean complete = formed;
+        if (running) toggle();
+        Map<Block, Integer> boosters = Tags.boosters();
+        int r = tier.radius, count = 0;
+        BlockPos c = center;
+        for (BlockPos pos : BlockPos.betweenClosed(c.offset(-r, -r, -r), c.offset(r, r, r))) {
+            BlockPos p = pos.immutable();
+            if (p.equals(worldPosition)) continue;
+            BlockState s = level.getBlockState(p);
+            boolean mine;
+            if (isShell(p, c))
+                mine = s.is(tier.casing()) || s.getBlock() instanceof PortCasing || s.is(Reaktor.MONITOR.get());
+            else if (isColumn(p, c)) mine = s.is(tier.core());
+            else mine = complete && boosters.containsKey(s.getBlock());
+            if (!mine || !level.mayInteract(player, p)) continue;
+            ItemStack item = new ItemStack(s.getBlock());
+            if (!level.removeBlock(p, false)) continue;
+            if (!player.getAbilities().instabuild) player.getInventory().placeItemBackInInventory(item);
+            count++;
+        }
+        player.displayClientMessage(Component.translatable("reaktor.dismantled", count), false);
+        checkStructure();
+    }
+
+    // fuer ComputerCraft
+    boolean isFormed() { return formed; }
+    boolean isRunning() { return running; }
+    boolean isAuto() { return auto; }
+    int production() { return output; }
+    int stored() { return buffer.getEnergyStored(); }
+    int capacity() { return tier.capacity; }
+    int heatPercent() { return heat / 10; }
+    int bonusPercent() { return bonus; }
+    int rodCount() { return fuel.getStackInSlot(0).getCount(); }
+    int coolantAmount() { return port() == null ? 0 : port().tank.getFluidAmount(); }
+
     void toggleAuto() {
         auto = !auto;
         setChanged();
@@ -409,8 +472,8 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
         }
         // Automatik: ab 75 % aus, ab 25 % wieder an
         long stored = buffer.getEnergyStored();
-        if (!auto || stored <= tier.capacity / 4) paused = false;
-        else if (stored >= tier.capacity * 3L / 4) paused = true;
+        if (!auto || stored <= (long) tier.capacity * autoStart / 100) paused = false;
+        else if (stored >= (long) tier.capacity * autoStop / 100) paused = true;
         output = 0;
         cooling = -1;
         if (running && !paused && formed && !level.hasNeighborSignal(worldPosition) && buffer.getEnergyStored() < tier.capacity
@@ -425,7 +488,7 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
             // Restwaerme senkt die Leistung, bis zu 50 Prozentpunkte
             int factor = (cooling >= 0 ? Config.cooling(cooling) : 100) - heat / 20;
             output = (int) Math.min(Integer.MAX_VALUE, (long) tier.basePower() * (100 + bonus) / 100 * factor / 100 * fuelPercent / 100);
-            if (auto) output = (int) Math.min(output, Math.max(0, tier.capacity * 3L / 4 - stored));
+            if (auto) output = (int) Math.min(output, Math.max(0, (long) tier.capacity * autoStop / 100 - stored));
             buffer.generate(output);
             setChanged();
         } else if (heat > 0) {
@@ -435,6 +498,9 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
         if (getBlockState().getValue(ControllerBlock.LIT) != lit) {
             level.setBlock(worldPosition, getBlockState().setValue(ControllerBlock.LIT, lit), 3);
             if (center != null) setCasings(center, formed);
+            if (Config.SOUNDS.get())
+                level.playSound(null, worldPosition, lit ? Reaktor.START.get() : Reaktor.STOP.get(), SoundSource.BLOCKS, 1f, 1f);
+            humTimer = 40;   // Brummen setzt ein, waehrend der Start ausklingt
         }
         if (lit) effects();
         pushEnergy();
@@ -454,8 +520,10 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
                     center.getZ() + 0.5, 4, r * 0.7, 0.05, r * 0.7, 0.02);
         }
         if (Config.SOUNDS.get()) {
-            if (time % 60 == 0)
-                server.playSound(null, center, SoundEvents.BEACON_AMBIENT, SoundSource.BLOCKS, 0.8f, 0.7f);
+            if (humTimer-- <= 0) {
+                server.playSound(null, center, Reaktor.HUM.get(), SoundSource.BLOCKS, 0.7f, 1f);
+                humTimer = 59;   // alle 3 Sekunden, die Stuecke blenden ineinander
+            }
             if (heat >= 800 && time % 30 == 0)
                 server.playSound(null, worldPosition, SoundEvents.NOTE_BLOCK_PLING.value(), SoundSource.BLOCKS, 1f, 0.6f);
         }
@@ -533,6 +601,8 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
         tag.putInt("fuelPercent", fuelPercent);
         tag.putBoolean("running", running);
         tag.putBoolean("auto", auto);
+        tag.putInt("autoStop", autoStop);
+        tag.putInt("autoStart", autoStart);
         tag.putBoolean("paused", paused);
         tag.putBoolean("formed", formed);
         if (center != null) tag.putLong("center", center.asLong());
@@ -548,6 +618,10 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
         if (tag.contains("fuelPercent")) fuelPercent = tag.getInt("fuelPercent");
         running = tag.getBoolean("running");
         auto = tag.getBoolean("auto");
+        if (tag.contains("autoStop")) {
+            autoStop = tag.getInt("autoStop");
+            autoStart = tag.getInt("autoStart");
+        }
         paused = tag.getBoolean("paused");
         formed = tag.getBoolean("formed");
         if (tag.contains("center")) center = BlockPos.of(tag.getLong("center"));

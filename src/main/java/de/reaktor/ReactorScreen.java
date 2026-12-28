@@ -6,6 +6,8 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
 import java.util.Locale;
 
 public class ReactorScreen extends AbstractContainerScreen<ReactorMenu> {
@@ -17,7 +19,8 @@ public class ReactorScreen extends AbstractContainerScreen<ReactorMenu> {
         inventoryLabelY = 112;
     }
 
-    private Button toggle, autoButton;
+    private Button toggle, autoButton, dismantle;
+    private int confirm;   // zweiter Klick noetig
     private final int[] history = new int[30];   // Stromverlauf, je Wert eine halbe Sekunde
     private int ticks;
 
@@ -28,9 +31,42 @@ public class ReactorScreen extends AbstractContainerScreen<ReactorMenu> {
                 .bounds(leftPos - 62, topPos + 22, 56, 20)
                 .tooltip(Tooltip.create(Component.translatable("reaktor.gui.auto_tip"))).build());
         toggle = addRenderableWidget(Button.builder(Component.translatable("reaktor.gui.start"), b -> press(0))
-                .bounds(leftPos + 8, topPos + 90, 78, 20).build());
+                .bounds(leftPos + 8, topPos + 90, 52, 20).build());
         addRenderableWidget(Button.builder(Component.translatable("reaktor.gui.build"), b -> press(1))
-                .bounds(leftPos + 90, topPos + 90, 78, 20).build());
+                .bounds(leftPos + 62, topPos + 90, 52, 20).build());
+        dismantle = addRenderableWidget(Button.builder(Component.translatable("reaktor.gui.dismantle"), b -> {
+            if (confirm > 0) {
+                press(3);
+                confirm = 0;
+            } else confirm = 60;
+        }).bounds(leftPos + 116, topPos + 90, 52, 20).build());
+        limit("-", 4, -62, 56);
+        limit("+", 5, -30, 56);
+        limit("-", 6, -62, 82);
+        limit("+", 7, -30, 82);
+    }
+
+    private void limit(String label, int id, int dx, int dy) {
+        addRenderableWidget(Button.builder(Component.literal(label), b -> press(id))
+                .bounds(leftPos + dx, topPos + dy, 24, 12).build());
+    }
+
+    private void material(GuiGraphics g, int x, int y) {
+        box(g, x, y, 68, 58, 0xFF2A313C);
+        g.drawString(font, Component.translatable("reaktor.gui.material"), x + 4, y + 3, 0xE8EEF4, false);
+        Tier tier = Tier.values()[menu.tier()];
+        need(g, tier.casing(), menu.needCasing(), x + 4, y + 13);
+        need(g, tier.core(), menu.needCore(), x + 4, y + 30);
+        g.drawString(font, Component.translatable("reaktor.gui.wrong", menu.wrong()), x + 4, y + 48,
+                menu.wrong() > 0 ? 0xFF6055 : 0xB0BAC6, false);
+    }
+
+    // benoetigt (im Inventar)
+    private void need(GuiGraphics g, Block block, int needed, int x, int y) {
+        ItemStack stack = new ItemStack(block);
+        int have = minecraft.player.getInventory().countItem(stack.getItem());
+        g.renderItem(stack, x, y);
+        g.drawString(font, needed + " (" + have + ")", x + 18, y + 4, have >= needed ? 0x46E678 : 0xFFB040, false);
     }
 
     private void press(int id) {
@@ -40,6 +76,7 @@ public class ReactorScreen extends AbstractContainerScreen<ReactorMenu> {
     @Override
     protected void containerTick() {
         super.containerTick();
+        if (confirm > 0) confirm--;
         if (ticks++ % 10 != 0) return;
         System.arraycopy(history, 1, history, 0, history.length - 1);
         history[history.length - 1] = menu.power();
@@ -74,8 +111,9 @@ public class ReactorScreen extends AbstractContainerScreen<ReactorMenu> {
     @Override
     protected void renderBg(GuiGraphics g, float partial, int mouseX, int mouseY) {
         int x = leftPos, y = topPos;
-        box(g, x - 66, y + 18, 66, 28, 0xFF2A313C);   // Lasche fuer den Auto-Knopf
+        box(g, x - 66, y + 18, 66, 80, 0xFF2A313C);   // Lasche fuer den Auto-Knopf
         chart(g, x + imageWidth + 1, y + 18);
+        if (!menu.formed()) material(g, x + imageWidth + 1, y + 78);
         box(g, x, y, imageWidth, imageHeight, 0xFF2A313C);
         g.fill(x, y, x + imageWidth, y + 14, 0xFF1B2028);
         g.fill(x, y + 14, x + imageWidth, y + 15, 0xFF46E678);
@@ -104,6 +142,8 @@ public class ReactorScreen extends AbstractContainerScreen<ReactorMenu> {
 
     @Override
     protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
+        g.drawString(font, Component.translatable("reaktor.gui.limit_stop", menu.autoStop()), -62, 46, 0xE8EEF4, false);
+        g.drawString(font, Component.translatable("reaktor.gui.limit_start", menu.autoStart()), -62, 72, 0xE8EEF4, false);
         g.drawString(font, title, 8, 4, 0xE8EEF4, false);
         g.drawString(font, playerInventoryTitle, 8, inventoryLabelY, 0xB0BAC6, false);
         Component state = !menu.formed() ? Component.translatable("reaktor.gui.missing", menu.missing()) : !menu.running() ? Component.translatable("reaktor.gui.off")
@@ -127,6 +167,8 @@ public class ReactorScreen extends AbstractContainerScreen<ReactorMenu> {
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
         renderBackground(g);
+        dismantle.setMessage(Component.translatable(confirm > 0 ? "reaktor.gui.confirm" : "reaktor.gui.dismantle")
+                .withStyle(confirm > 0 ? net.minecraft.ChatFormatting.RED : net.minecraft.ChatFormatting.WHITE));
         autoButton.setMessage(Component.translatable(menu.auto() ? "reaktor.gui.auto_on" : "reaktor.gui.auto_off")
                 .withStyle(menu.auto() ? net.minecraft.ChatFormatting.GREEN : net.minecraft.ChatFormatting.GRAY));
         toggle.setMessage(menu.running() ? Component.translatable("reaktor.gui.stop") : Component.translatable("reaktor.gui.start"));

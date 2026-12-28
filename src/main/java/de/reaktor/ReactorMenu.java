@@ -9,7 +9,7 @@ import net.minecraftforge.items.ItemStackHandler;
 import net.minecraftforge.items.SlotItemHandler;
 
 public class ReactorMenu extends AbstractContainerMenu {
-    static final int DATA_COUNT = 17;
+    static final int DATA_COUNT = 23;
     private final ControllerEntity entity;  // auf dem Client null
     private final ContainerData data;
 
@@ -46,6 +46,12 @@ public class ReactorMenu extends AbstractContainerMenu {
     int tankAmount() { return (short) data.get(11); }   // -1 = kein Fluid-Port
     int tankQuality() { return (short) data.get(12); }
 
+    int needCasing() { return data.get(17); }
+    int needCore() { return data.get(18); }
+    int wrong() { return data.get(19); }
+    int tier() { return data.get(20); }
+    int autoStop() { return data.get(21); }
+    int autoStart() { return data.get(22); }
     boolean auto() { return data.get(15) == 1; }
     boolean paused() { return data.get(16) == 1; }
     boolean running() { return data.get(13) == 1; }
@@ -60,6 +66,11 @@ public class ReactorMenu extends AbstractContainerMenu {
             entity.explain(player);
         }
         else if (id == 2) entity.toggleAuto();
+        else if (id == 3 && player instanceof net.minecraft.server.level.ServerPlayer sp) entity.dismantle(sp);
+        else if (id == 4) entity.setLimits(entity.autoStop() - 5, entity.autoStart());
+        else if (id == 5) entity.setLimits(entity.autoStop() + 5, entity.autoStart());
+        else if (id == 6) entity.setLimits(entity.autoStop(), entity.autoStart() - 5);
+        else if (id == 7) entity.setLimits(entity.autoStop(), entity.autoStart() + 5);
         else if (id == 1 && player instanceof net.minecraft.server.level.ServerPlayer sp) entity.build(sp);
         else return false;
         return true;

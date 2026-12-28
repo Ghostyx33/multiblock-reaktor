@@ -45,7 +45,8 @@ public class JeiSupport implements IModPlugin {
         r.addGuiContainerHandler(ReactorScreen.class, new IGuiContainerHandler<ReactorScreen>() {
             @Override
             public List<Rect2i> getGuiExtraAreas(ReactorScreen screen) {
-                return List.of(new Rect2i(screen.getGuiLeft() - 67, screen.getGuiTop() + 17, 67, 30),
+                return List.of(new Rect2i(screen.getGuiLeft() - 67, screen.getGuiTop() + 17, 67, 82),
+                        new Rect2i(screen.getGuiLeft() + 176, screen.getGuiTop() + 77, 71, 60),
                         new Rect2i(screen.getGuiLeft() + 176, screen.getGuiTop() + 17, 71, 59));
             }
         });

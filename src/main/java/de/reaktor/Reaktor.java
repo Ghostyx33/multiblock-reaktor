@@ -11,10 +11,14 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraftforge.common.extensions.IForgeMenuType;
 import net.minecraft.core.registries.Registries;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.ModLoadingContext;
+import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.event.TagsUpdatedEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
@@ -70,6 +74,8 @@ public class Reaktor {
     static final RegistryObject<BlockEntityType<ItemPortEntity>> ITEM_PORT_ENTITY = ENTITIES.register("item_port",
             () -> BlockEntityType.Builder.of(ItemPortEntity::new, ITEM_PORT.get()).build(null));
 
+    static final DeferredRegister<SoundEvent> SOUND_EVENTS = DeferredRegister.create(ForgeRegistries.SOUND_EVENTS, ID);
+    static final RegistryObject<SoundEvent> HUM = sound("hum"), START = sound("start"), STOP = sound("stop");
     static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, ID);
     static final RegistryObject<CreativeModeTab> TAB = TABS.register("reaktor", () -> CreativeModeTab.builder()
             .title(Component.translatable("reaktor.tab"))
@@ -96,8 +102,16 @@ public class Reaktor {
         ENTITIES.register(bus);
         MENUS.register(bus);
         TABS.register(bus);
+        SOUND_EVENTS.register(bus);
+        bus.addListener((FMLCommonSetupEvent e) -> {
+            if (ModList.get().isLoaded("computercraft")) e.enqueueWork(() -> ComputerSupport.register());
+        });
         ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, Config.SPEC);
         MinecraftForge.EVENT_BUS.addListener((TagsUpdatedEvent e) -> Tags.reset());
+    }
+
+    private static RegistryObject<SoundEvent> sound(String name) {
+        return SOUND_EVENTS.register(name, () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(ID, name)));
     }
 
     private static BlockBehaviour.Properties props() {

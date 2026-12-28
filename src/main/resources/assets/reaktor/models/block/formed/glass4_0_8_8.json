@@ -1,0 +1,1 @@
+{"parent": "minecraft:block/cube", "render_type": "minecraft:cutout", "textures": {"north": "reaktor:block/glass4_rt", "south": "reaktor:block/glass4_lt", "west": "reaktor:block/glass4_rt", "east": "reaktor:block/glass4_lt", "up": "reaktor:block/glass4_lb", "down": "reaktor:block/glass4_lt", "particle": "reaktor:block/reactor_glass"}}
