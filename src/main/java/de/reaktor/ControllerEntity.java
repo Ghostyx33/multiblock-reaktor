@@ -20,6 +20,7 @@ import net.minecraftforge.energy.IEnergyStorage;
 import net.minecraftforge.items.ItemStackHandler;
 import net.minecraftforge.fluids.capability.IFluidHandler;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.core.particles.ParticleTypes;
@@ -59,6 +60,7 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
     private int heat, cooling = -1, output;   // heat: 0 bis 1000
     private final List<BlockPos> ports = new ArrayList<>();
     private boolean formed, running;
+    private boolean auto, paused;
     private int missing;
 
     // Werte fuer das Interface; grosse Zahlen werden in zwei 16-Bit-Haelften gesendet
@@ -75,6 +77,8 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
                 case 10 -> cooling;
                 case 13 -> running ? 1 : 0;
                 case 14 -> missing;
+                case 15 -> auto ? 1 : 0;
+                case 16 -> paused ? 1 : 0;
                 case 11 -> port() == null ? -1 : port().tank.getFluidAmount();   // -1 = kein Tank
                 case 12 -> port() == null ? -1 : Tags.coolant(port().tank.getFluid());
                 default -> 0;
@@ -215,7 +219,12 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
         if (s.itemPort() != null) s.itemPort().controller = worldPosition;
         for (BlockPos old : monitors)   // entfernte Monitore zuruecksetzen
             if (!s.monitors().contains(old) && level.getBlockEntity(old) instanceof MonitorEntity m)
-                m.show(0, 0, 0, 0, MonitorEntity.BROKEN);
+                {
+                m.show(0, 0, 0, 0, MonitorEntity.BROKEN, 0, 0);
+                m.layout(1, 1, true);
+                BlockState b = level.getBlockState(old);
+                level.setBlock(old, b.setValue(MonitorBlock.FORMED, false), 2);
+            }
         monitors.clear();
         monitors.addAll(s.monitors());
         energyPos = null;
@@ -224,10 +233,57 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
             if (formed) energyPos = s.energyPort().getBlockPos();
         }
         setCasings(center, formed);
+        layoutMonitors(formed);
         if (getBlockState().getValue(ControllerBlock.FORMED) != formed)
             level.setBlock(worldPosition, getBlockState().setValue(ControllerBlock.FORMED, formed), 3);
         if (formed && !was) announce();
         if (formed != was) setChanged();
+    }
+
+    // Benachbarte Bildschirme mit gleicher Blickrichtung werden zu Rechtecken verbunden
+    private void layoutMonitors(boolean on) {
+        List<BlockPos> open = new ArrayList<>();
+        for (BlockPos p : monitors)
+            if (level.getBlockState(p).is(Reaktor.MONITOR.get())) open.add(p);
+        open.sort(Comparator.<BlockPos>comparingInt(p -> -p.getY())
+                .thenComparingInt(p -> along(p, facingOf(p).getCounterClockWise())));
+        while (!open.isEmpty()) {
+            BlockPos first = open.get(0);
+            Direction facing = facingOf(first), right = facing.getCounterClockWise();
+            int width = 1, height = 1;
+            if (on) {
+                while (fits(open, first.relative(right, width), facing)) width++;
+                while (rowFits(open, first.below(height), right, width, facing)) height++;
+            }
+            for (int x = 0; x < width; x++)
+                for (int y = 0; y < height; y++) {
+                    BlockPos p = first.relative(right, x).below(y);
+                    open.remove(p);
+                    BlockState s = level.getBlockState(p);
+                    BlockState next = s.setValue(MonitorBlock.FORMED, on)
+                            .setValue(MonitorBlock.TIER, tier.ordinal())
+                            .setValue(MonitorBlock.LEFT, x > 0)
+                            .setValue(MonitorBlock.RIGHT, x < width - 1)
+                            .setValue(MonitorBlock.UP, y > 0)
+                            .setValue(MonitorBlock.DOWN, y < height - 1);
+                    if (next != s) level.setBlock(p, next, 2);
+                    if (level.getBlockEntity(p) instanceof MonitorEntity m) m.layout(width, height, x == 0 && y == 0);
+                }
+        }
+    }
+
+    private Direction facingOf(BlockPos p) { return level.getBlockState(p).getValue(MonitorBlock.FACING); }
+
+    private static int along(BlockPos p, Direction d) { return p.getX() * d.getStepX() + p.getZ() * d.getStepZ(); }
+
+    private boolean fits(List<BlockPos> open, BlockPos p, Direction facing) {
+        return open.contains(p) && facingOf(p) == facing;
+    }
+
+    private boolean rowFits(List<BlockPos> open, BlockPos start, Direction right, int width, Direction facing) {
+        for (int x = 0; x < width; x++)
+            if (!fits(open, start.relative(right, x), facing)) return false;
+        return true;
     }
 
     private void setCasings(BlockPos c, boolean value) {
@@ -247,8 +303,9 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
     }
 
     void clearCasings() {
+        layoutMonitors(false);
         for (BlockPos pos : monitors)
-            if (level.getBlockEntity(pos) instanceof MonitorEntity m) m.show(0, 0, 0, 0, MonitorEntity.BROKEN);
+            if (level.getBlockEntity(pos) instanceof MonitorEntity m) m.show(0, 0, 0, 0, MonitorEntity.BROKEN, 0, 0);
         if (center != null) setCasings(center, false);
     }
 
@@ -327,6 +384,11 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
         return false;
     }
 
+    void toggleAuto() {
+        auto = !auto;
+        setChanged();
+    }
+
     void toggle() {
         running = !running;
         setChanged();
@@ -337,21 +399,26 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
             checkStructure();
             timer = 20;
         }
+        // Automatik: ab 75 % aus, ab 25 % wieder an
+        long stored = buffer.getEnergyStored();
+        if (!auto || stored <= tier.capacity / 4) paused = false;
+        else if (stored >= tier.capacity * 3L / 4) paused = true;
         output = 0;
         cooling = -1;
-        if (running && formed && !level.hasNeighborSignal(worldPosition) && buffer.getEnergyStored() < tier.capacity
+        if (running && !paused && formed && !level.hasNeighborSignal(worldPosition) && buffer.getEnergyStored() < tier.capacity
                 && (burn > 0 || !fuel.extractItem(0, 1, false).isEmpty())) {
             if (burn == 0) burn = TICKS_PER_ROD;
             burn--;
             cooling = cool();
-            heat = cooling >= 0 ? Math.max(0, heat - 5) : Math.min(1000, heat + 1);
+            heat = cooling >= 0 ? Math.max(0, heat - 5) : Math.min(1000, heat + 2);
             // Restwaerme senkt die Leistung, bis zu 50 Prozentpunkte
             int factor = (cooling >= 0 ? Tags.COOLING[cooling] : 100) - heat / 20;
             output = (int) ((long) tier.basePower * (100 + bonus) / 100 * factor / 100);
+            if (auto) output = (int) Math.min(output, Math.max(0, tier.capacity * 3L / 4 - stored));
             buffer.generate(output);
             setChanged();
         } else if (heat > 0) {
-            heat--;
+            heat = Math.max(0, heat - 2);
         }
         boolean lit = output > 0;
         if (getBlockState().getValue(ControllerBlock.LIT) != lit)
@@ -362,11 +429,12 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
     }
 
     private void updateMonitors() {
-        int state = !formed ? MonitorEntity.BROKEN : !running ? MonitorEntity.OFF
+        int state = !formed ? MonitorEntity.BROKEN : !running ? MonitorEntity.OFF : paused ? MonitorEntity.PAUSED
                 : output > 0 ? MonitorEntity.ACTIVE : MonitorEntity.WAITING;
         for (BlockPos pos : monitors)
             if (level.getBlockEntity(pos) instanceof MonitorEntity m)
-                m.show(output, (int) Math.min(Integer.MAX_VALUE, buffer.sent), buffer.getEnergyStored(), tier.capacity, state);
+                m.show(output, (int) Math.min(Integer.MAX_VALUE, buffer.sent), buffer.getEnergyStored(), tier.capacity, state,
+                        heat / 10, cooling >= 0 ? Tags.COOLING[cooling] : 0);
     }
 
     private PortEntity port() {
@@ -430,6 +498,8 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
         tag.putInt("burn", burn);
         tag.putInt("heat", heat);
         tag.putBoolean("running", running);
+        tag.putBoolean("auto", auto);
+        tag.putBoolean("paused", paused);
         tag.putBoolean("formed", formed);
         if (center != null) tag.putLong("center", center.asLong());
         tag.put("fuel", fuel.serializeNBT());
@@ -442,6 +512,8 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
         burn = tag.getInt("burn");
         heat = tag.getInt("heat");
         running = tag.getBoolean("running");
+        auto = tag.getBoolean("auto");
+        paused = tag.getBoolean("paused");
         formed = tag.getBoolean("formed");
         if (tag.contains("center")) center = BlockPos.of(tag.getLong("center"));
         fuel.deserializeNBT(tag.getCompound("fuel"));

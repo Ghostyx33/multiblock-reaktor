@@ -1,0 +1,1 @@
+{"parent": "minecraft:block/block", "render_type": "minecraft:cutout", "textures": {"i": "reaktor:block/frame2_left", "particle": "reaktor:block/frame2_left"}, "elements": [{"from": [-0.02, -0.02, -0.02], "to": [16.02, 16.02, 16.02], "faces": {"north": {"texture": "#i", "cullface": "north", "uv": [0, 0, 16, 16]}}}]}

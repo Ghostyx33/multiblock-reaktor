@@ -1,0 +1,1 @@
+{"parent": "minecraft:block/orientable", "textures": {"front": "reaktor:block/screen2", "side": "reaktor:block/formed2_mm", "top": "reaktor:block/formed2_mm"}}

@@ -9,7 +9,7 @@ import net.minecraftforge.items.ItemStackHandler;
 import net.minecraftforge.items.SlotItemHandler;
 
 public class ReactorMenu extends AbstractContainerMenu {
-    static final int DATA_COUNT = 15;
+    static final int DATA_COUNT = 17;
     private final ControllerEntity entity;  // auf dem Client null
     private final ContainerData data;
 
@@ -46,6 +46,8 @@ public class ReactorMenu extends AbstractContainerMenu {
     int tankAmount() { return (short) data.get(11); }   // -1 = kein Fluid-Port
     int tankQuality() { return (short) data.get(12); }
 
+    boolean auto() { return data.get(15) == 1; }
+    boolean paused() { return data.get(16) == 1; }
     boolean running() { return data.get(13) == 1; }
     int missing() { return data.get(14); }
 
@@ -57,6 +59,7 @@ public class ReactorMenu extends AbstractContainerMenu {
             entity.toggle();
             entity.explain(player);
         }
+        else if (id == 2) entity.toggleAuto();
         else if (id == 1 && player instanceof net.minecraft.server.level.ServerPlayer sp) entity.build(sp);
         else return false;
         return true;

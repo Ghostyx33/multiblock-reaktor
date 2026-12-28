@@ -4,6 +4,9 @@ import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
+import mezz.jei.api.gui.handlers.IGuiContainerHandler;
+import mezz.jei.api.registration.IGuiHandlerRegistration;
+import net.minecraft.client.renderer.Rect2i;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
@@ -33,6 +36,16 @@ public class JeiSupport implements IModPlugin {
 
     @Override
     public ResourceLocation getPluginUid() { return new ResourceLocation(Reaktor.ID, "jei"); }
+
+    @Override
+    public void registerGuiHandlers(IGuiHandlerRegistration r) {
+        r.addGuiContainerHandler(ReactorScreen.class, new IGuiContainerHandler<ReactorScreen>() {
+            @Override
+            public List<Rect2i> getGuiExtraAreas(ReactorScreen screen) {
+                return List.of(new Rect2i(screen.getGuiLeft() - 67, screen.getGuiTop() + 17, 67, 30));
+            }
+        });
+    }
 
     @Override
     public void registerCategories(IRecipeCategoryRegistration r) {

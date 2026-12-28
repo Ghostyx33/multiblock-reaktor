@@ -2,6 +2,7 @@ package de.reaktor;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -16,11 +17,14 @@ public class ReactorScreen extends AbstractContainerScreen<ReactorMenu> {
         inventoryLabelY = 112;
     }
 
-    private Button toggle;
+    private Button toggle, autoButton;
 
     @Override
     protected void init() {
         super.init();
+        autoButton = addRenderableWidget(Button.builder(Component.translatable("reaktor.gui.auto_off"), b -> press(2))
+                .bounds(leftPos - 62, topPos + 22, 56, 20)
+                .tooltip(Tooltip.create(Component.translatable("reaktor.gui.auto_tip"))).build());
         toggle = addRenderableWidget(Button.builder(Component.translatable("reaktor.gui.start"), b -> press(0))
                 .bounds(leftPos + 8, topPos + 90, 78, 20).build());
         addRenderableWidget(Button.builder(Component.translatable("reaktor.gui.build"), b -> press(1))
@@ -47,6 +51,7 @@ public class ReactorScreen extends AbstractContainerScreen<ReactorMenu> {
     @Override
     protected void renderBg(GuiGraphics g, float partial, int mouseX, int mouseY) {
         int x = leftPos, y = topPos;
+        box(g, x - 66, y + 18, 66, 28, 0xFF2A313C);   // Lasche fuer den Auto-Knopf
         box(g, x, y, imageWidth, imageHeight, 0xFF2A313C);
         g.fill(x, y, x + imageWidth, y + 14, 0xFF1B2028);
         g.fill(x, y + 14, x + imageWidth, y + 15, 0xFF46E678);
@@ -78,15 +83,19 @@ public class ReactorScreen extends AbstractContainerScreen<ReactorMenu> {
         g.drawString(font, title, 8, 4, 0xE8EEF4, false);
         g.drawString(font, playerInventoryTitle, 8, inventoryLabelY, 0xB0BAC6, false);
         Component state = !menu.formed() ? Component.translatable("reaktor.gui.missing", menu.missing()) : !menu.running() ? Component.translatable("reaktor.gui.off")
+                : menu.paused() ? Component.translatable("reaktor.gui.paused")
                 : menu.power() > 0 ? Component.translatable("reaktor.gui.active") : Component.translatable("reaktor.gui.waiting");
         int color = !menu.formed() ? 0xFF6055 : menu.power() > 0 ? 0x46E678 : 0xE8C040;
         g.drawString(font, state, 73, 23, color, false);
         g.drawString(font, compact(menu.power()) + " FE/t", 73, 34, 0xE8EEF4, false);
         g.drawString(font, "Bonus +" + menu.bonus() + "%", 73, 45, 0x9AD8FF, false);
         // Zeigt den Tankinhalt an, auch wenn der Reaktor gerade steht
-        Component cool = menu.tankAmount() < 0 ? Component.translatable("reaktor.gui.noport")
-                : menu.tankAmount() == 0 || menu.tankQuality() < 0 ? Component.translatable("reaktor.gui.empty")
-                : Component.translatable("reaktor.gui.cooling", Tags.COOLING[menu.tankQuality()]);
+        Component cool;
+        if (menu.tankAmount() < 0) cool = Component.translatable("reaktor.gui.noport");
+        else if (menu.tankAmount() == 0 || menu.tankQuality() < 0) cool = Component.translatable("reaktor.gui.empty");
+        else if (menu.cooling() >= 0) cool = Component.translatable("reaktor.gui.cooling", Tags.COOLING[menu.cooling()]);
+        else if (menu.power() > 0) cool = Component.translatable("reaktor.gui.low");      // laeuft, aber zu wenig im Tank
+        else cool = Component.translatable("reaktor.gui.ready", Tags.COOLING[menu.tankQuality()]);
         g.drawString(font, cool, 73, 56, 0x9AD8FF, false);
         g.drawString(font, Component.translatable("reaktor.gui.heat", menu.heat()), 73, 66, 0xB0BAC6, false);
     }
@@ -94,6 +103,8 @@ public class ReactorScreen extends AbstractContainerScreen<ReactorMenu> {
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
         renderBackground(g);
+        autoButton.setMessage(Component.translatable(menu.auto() ? "reaktor.gui.auto_on" : "reaktor.gui.auto_off")
+                .withStyle(menu.auto() ? net.minecraft.ChatFormatting.GREEN : net.minecraft.ChatFormatting.GRAY));
         toggle.setMessage(menu.running() ? Component.translatable("reaktor.gui.stop") : Component.translatable("reaktor.gui.start"));
         super.render(g, mouseX, mouseY, partial);
         renderTooltip(g, mouseX, mouseY);

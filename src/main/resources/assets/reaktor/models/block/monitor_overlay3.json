@@ -1,1 +1,0 @@
-{"parent": "minecraft:block/block", "render_type": "minecraft:cutout", "textures": {"i": "reaktor:block/monitor_overlay3", "particle": "reaktor:block/monitor"}, "elements": [{"from": [-0.02, -0.02, -0.02], "to": [16.02, 16.02, 16.02], "faces": {"north": {"texture": "#i", "cullface": "north", "uv": [0, 0, 16, 16]}}}]}
