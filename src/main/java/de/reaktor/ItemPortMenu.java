@@ -15,7 +15,7 @@ public class ItemPortMenu extends AbstractContainerMenu {
     ItemPortMenu(int id, Inventory inv) {
         this(id, inv, null, new ItemStackHandler(9) {
             @Override
-            public boolean isItemValid(int slot, ItemStack stack) { return stack.is(Reaktor.FUEL_ROD.get()); }
+            public boolean isItemValid(int slot, ItemStack stack) { return Fuel.isRod(stack); }
         }, new SimpleContainerData(2));
     }
 

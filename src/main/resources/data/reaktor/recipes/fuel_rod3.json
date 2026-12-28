@@ -1,0 +1,1 @@
+{"type": "minecraft:crafting_shaped", "pattern": ["BDB", "DFD", "BDB"], "key": {"B": {"item": "reaktor:uranit_block"}, "D": {"item": "minecraft:diamond"}, "F": {"item": "reaktor:fuel_rod2"}}, "result": {"item": "reaktor:fuel_rod3", "count": 1}}

@@ -24,6 +24,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.Fluid;
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Set;
+import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions;
 import java.util.List;
 
 @JeiPlugin
@@ -42,7 +45,8 @@ public class JeiSupport implements IModPlugin {
         r.addGuiContainerHandler(ReactorScreen.class, new IGuiContainerHandler<ReactorScreen>() {
             @Override
             public List<Rect2i> getGuiExtraAreas(ReactorScreen screen) {
-                return List.of(new Rect2i(screen.getGuiLeft() - 67, screen.getGuiTop() + 17, 67, 30));
+                return List.of(new Rect2i(screen.getGuiLeft() - 67, screen.getGuiTop() + 17, 67, 30),
+                        new Rect2i(screen.getGuiLeft() + 176, screen.getGuiTop() + 17, 71, 59));
             }
         });
     }
@@ -59,9 +63,16 @@ public class JeiSupport implements IModPlugin {
     @Override
     public void registerRecipes(IRecipeRegistration r) {
         List<Entry> cooling = new ArrayList<>();
+        Set<Fluid> shown = new HashSet<>();
         for (int i = 0; i < Tags.COOLANTS.size(); i++)
-            for (var holder : BuiltInRegistries.FLUID.getTagOrEmpty(Tags.COOLANTS.get(i)))
-                cooling.add(new Entry(ItemStack.EMPTY, holder.value(), Component.translatable("reaktor.jei.output", Tags.COOLING[i])));
+            for (var holder : BuiltInRegistries.FLUID.getTagOrEmpty(Tags.COOLANTS.get(i))) {
+                Fluid fluid = holder.value();
+                // nur die ruhende Form mit Textur: fliessende Varianten waeren doppelt und ohne Icon
+                if (!fluid.defaultFluidState().isSource()
+                        || IClientFluidTypeExtensions.of(fluid).getStillTexture() == null
+                        || !shown.add(fluid)) continue;
+                cooling.add(new Entry(ItemStack.EMPTY, fluid, Component.translatable("reaktor.jei.output", Config.cooling(i))));
+            }
         r.addRecipes(COOLING, cooling);
 
         List<Entry> boost = new ArrayList<>();

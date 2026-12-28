@@ -42,6 +42,9 @@ public class GuideScreen extends Screen {
         add("itemport", recipe("item_port"));
         add("energyport", recipe("energy_port"));
         add("monitor", recipe("monitor"));
+        add("glass", recipe("reactor_glass"));
+        add("rods", recipe("fuel_rod2"));
+        add("config", recipe("fuel_rod3"));
         chapter("cooling", Reaktor.FLUID_PORT.get());
         add("fluidport", recipe("fluid_port"));
         chapter("boost", Reaktor.REFLECTOR.get());

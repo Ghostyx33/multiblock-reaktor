@@ -11,6 +11,8 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraftforge.common.extensions.IForgeMenuType;
 import net.minecraft.core.registries.Registries;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.fml.ModLoadingContext;
+import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.event.TagsUpdatedEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -45,6 +47,8 @@ public class Reaktor {
     static final RegistryObject<Block> ITEM_PORT = block("item_port", () -> new ItemPortBlock(props()));
     static final RegistryObject<Block> ENERGY_PORT = block("energy_port", () -> new EnergyPortBlock(props()));
     static final RegistryObject<Block> MONITOR = block("monitor", () -> new MonitorBlock(props()));
+    static final RegistryObject<Block> REACTOR_GLASS = block("reactor_glass", () -> new ReactorGlass(
+            BlockBehaviour.Properties.of().strength(2.0f, 9.0f).sound(SoundType.GLASS).noOcclusion()));
     static final RegistryObject<Block> URANIT_ORE = block("uranit_ore", () -> new DropExperienceBlock(ore(3.0f), UniformInt.of(2, 5)));
     static final RegistryObject<Block> DEEPSLATE_URANIT_ORE = block("deepslate_uranit_ore", () -> new DropExperienceBlock(ore(4.5f), UniformInt.of(2, 5)));
     static final RegistryObject<Block> URANIT_BLOCK = block("uranit_block", () -> new Block(props().requiresCorrectToolForDrops()));
@@ -52,6 +56,9 @@ public class Reaktor {
     static final RegistryObject<Item> URANIT_INGOT = ITEMS.register("uranit_ingot", () -> new Item(new Item.Properties()));
     static final RegistryObject<Item> HANDBUCH = ITEMS.register("handbuch", () -> new GuideItem(new Item.Properties().stacksTo(1)));
     static final RegistryObject<Item> FUEL_ROD = ITEMS.register("fuel_rod", () -> new Item(new Item.Properties()));
+
+    static final RegistryObject<Item> FUEL_ROD2 = ITEMS.register("fuel_rod2", () -> new Item(new Item.Properties()));
+    static final RegistryObject<Item> FUEL_ROD3 = ITEMS.register("fuel_rod3", () -> new Item(new Item.Properties()));
 
     static final RegistryObject<BlockEntityType<ControllerEntity>> CONTROLLER_ENTITY = ENTITIES.register("controller",
             () -> BlockEntityType.Builder.of(ControllerEntity::new,
@@ -89,6 +96,7 @@ public class Reaktor {
         ENTITIES.register(bus);
         MENUS.register(bus);
         TABS.register(bus);
+        ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, Config.SPEC);
         MinecraftForge.EVENT_BUS.addListener((TagsUpdatedEvent e) -> Tags.reset());
     }
 

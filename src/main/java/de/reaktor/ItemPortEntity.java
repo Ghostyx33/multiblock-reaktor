@@ -23,7 +23,7 @@ public class ItemPortEntity extends BlockEntity implements MenuProvider {
 
     final ItemStackHandler items = new ItemStackHandler(9) {
         @Override
-        public boolean isItemValid(int slot, ItemStack stack) { return stack.is(Reaktor.FUEL_ROD.get()); }
+        public boolean isItemValid(int slot, ItemStack stack) { return Fuel.isRod(stack); }
         @Override
         protected void onContentsChanged(int slot) { setChanged(); }
     };
@@ -56,8 +56,10 @@ public class ItemPortEntity extends BlockEntity implements MenuProvider {
             ItemStack stack = items.getStackInSlot(i);
             if (stack.isEmpty()) continue;
             ItemStack rest = c.fuel.insertItem(0, stack.copy(), false);
-            if (rest.getCount() != stack.getCount()) items.setStackInSlot(i, rest);
-            return;
+            if (rest.getCount() != stack.getCount()) {
+                items.setStackInSlot(i, rest);
+                return;
+            }
         }
     }
 

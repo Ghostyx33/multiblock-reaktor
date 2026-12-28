@@ -14,7 +14,6 @@ import java.util.*;
 
 // Verstaerker und Kuehlmittel
 final class Tags {
-    static final int[] COOLING = { 100, 130, 160 };   // Leistung in Prozent
     static final List<TagKey<Fluid>> COOLANTS = List.of(
             fluid("coolant_basic"), fluid("coolant_good"), fluid("coolant_extreme"));
 

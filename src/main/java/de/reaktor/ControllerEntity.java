@@ -31,7 +31,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Block;
 
 public class ControllerEntity extends BlockEntity implements MenuProvider {
-    static final int TICKS_PER_ROD = 1200;
+    static int rodTicks() { return Config.ROD_TICKS.get(); }
 
     private static class Buffer extends EnergyStorage {
         long sent;
@@ -42,7 +42,7 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
             if (!simulate) sent += taken;
             return taken;
         }
-        void generate(int fe) { energy = Math.min(capacity, energy + fe); }
+        void generate(int fe) { energy = (int) Math.min(capacity, (long) energy + fe); }
         void set(int fe) { energy = fe; }
     }
 
@@ -50,13 +50,14 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
     private final Buffer buffer;
     final ItemStackHandler fuel = new ItemStackHandler(1) {
         @Override
-        public boolean isItemValid(int slot, ItemStack stack) { return stack.is(Reaktor.FUEL_ROD.get()); }
+        public boolean isItemValid(int slot, ItemStack stack) { return Fuel.percent(stack, tier) > 0; }
         @Override
         protected void onContentsChanged(int slot) { setChanged(); }
     };
     private LazyOptional<Buffer> energyCap;
     private LazyOptional<ItemStackHandler> itemCap;
     private int burn, timer, bonus;
+    private int fuelPercent = 100;   // Staerke des brennenden Stabs
     private int heat, cooling = -1, output;   // heat: 0 bis 1000
     private final List<BlockPos> ports = new ArrayList<>();
     private boolean formed, running;
@@ -150,7 +151,7 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
             BlockState s = level.getBlockState(p);
             String problem = null;
             if (isShell(p, c)) {
-                if (s.is(tier.casing())) continue;
+                if (s.is(tier.casing()) || s.is(Reaktor.REACTOR_GLASS.get())) continue;
                 boolean portLayer = p.getY() > c.getY() - r;   // Ports nie in die unterste Ebene
                 if (portLayer && itemPort == null && level.getBlockEntity(p) instanceof ItemPortEntity port) itemPort = port;
                 else if (portLayer && energyPort == null && level.getBlockEntity(p) instanceof EnergyPortEntity port) energyPort = port;
@@ -294,6 +295,8 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
             boolean port = s.getBlock() instanceof PortCasing;
             if (!port && !s.is(tier.casing())) continue;
             BlockState next = s.setValue(CasingBlock.FORMED, value)
+                    .setValue(CasingBlock.LIT, value && getBlockState().hasProperty(ControllerBlock.LIT)
+                            && getBlockState().getValue(ControllerBlock.LIT))
                     .setValue(CasingBlock.X, p.getX() - c.getX() + r)
                     .setValue(CasingBlock.Y, p.getY() - c.getY() + r)
                     .setValue(CasingBlock.Z, p.getZ() - c.getZ() + r);
@@ -389,6 +392,11 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
         setChanged();
     }
 
+    void writeInfo(CompoundTag tag) {
+        tag.putInt("made", output);
+        tag.putInt("heat", heat / 10);
+    }
+
     void toggle() {
         running = !running;
         setChanged();
@@ -406,14 +414,17 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
         output = 0;
         cooling = -1;
         if (running && !paused && formed && !level.hasNeighborSignal(worldPosition) && buffer.getEnergyStored() < tier.capacity
-                && (burn > 0 || !fuel.extractItem(0, 1, false).isEmpty())) {
-            if (burn == 0) burn = TICKS_PER_ROD;
+                && (burn > 0 || Fuel.percent(fuel.getStackInSlot(0), tier) > 0)) {
+            if (burn == 0) {
+                fuelPercent = Fuel.percent(fuel.extractItem(0, 1, false), tier);
+                burn = rodTicks();
+            }
             burn--;
             cooling = cool();
             heat = cooling >= 0 ? Math.max(0, heat - 5) : Math.min(1000, heat + 2);
             // Restwaerme senkt die Leistung, bis zu 50 Prozentpunkte
-            int factor = (cooling >= 0 ? Tags.COOLING[cooling] : 100) - heat / 20;
-            output = (int) ((long) tier.basePower * (100 + bonus) / 100 * factor / 100);
+            int factor = (cooling >= 0 ? Config.cooling(cooling) : 100) - heat / 20;
+            output = (int) Math.min(Integer.MAX_VALUE, (long) tier.basePower() * (100 + bonus) / 100 * factor / 100 * fuelPercent / 100);
             if (auto) output = (int) Math.min(output, Math.max(0, tier.capacity * 3L / 4 - stored));
             buffer.generate(output);
             setChanged();
@@ -421,11 +432,33 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
             heat = Math.max(0, heat - 2);
         }
         boolean lit = output > 0;
-        if (getBlockState().getValue(ControllerBlock.LIT) != lit)
+        if (getBlockState().getValue(ControllerBlock.LIT) != lit) {
             level.setBlock(worldPosition, getBlockState().setValue(ControllerBlock.LIT, lit), 3);
+            if (center != null) setCasings(center, formed);
+        }
+        if (lit) effects();
         pushEnergy();
         if (timer % 10 == 0) updateMonitors();
         buffer.sent = 0;
+    }
+
+    // Dampf, Funken, Brummen und Hitzewarnung
+    private void effects() {
+        if (!(level instanceof ServerLevel server) || center == null) return;
+        int r = tier.radius;
+        long time = level.getGameTime();
+        if (Config.PARTICLES.get() && time % 8 == 0) {
+            server.sendParticles(ParticleTypes.CLOUD, center.getX() + 0.5, center.getY() + r + 1.1,
+                    center.getZ() + 0.5, 3, r * 0.4, 0.1, r * 0.4, 0.01);
+            server.sendParticles(ParticleTypes.ELECTRIC_SPARK, center.getX() + 0.5, center.getY() + r + 1.0,
+                    center.getZ() + 0.5, 4, r * 0.7, 0.05, r * 0.7, 0.02);
+        }
+        if (Config.SOUNDS.get()) {
+            if (time % 60 == 0)
+                server.playSound(null, center, SoundEvents.BEACON_AMBIENT, SoundSource.BLOCKS, 0.8f, 0.7f);
+            if (heat >= 800 && time % 30 == 0)
+                server.playSound(null, worldPosition, SoundEvents.NOTE_BLOCK_PLING.value(), SoundSource.BLOCKS, 1f, 0.6f);
+        }
     }
 
     private void updateMonitors() {
@@ -434,7 +467,7 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
         for (BlockPos pos : monitors)
             if (level.getBlockEntity(pos) instanceof MonitorEntity m)
                 m.show(output, (int) Math.min(Integer.MAX_VALUE, buffer.sent), buffer.getEnergyStored(), tier.capacity, state,
-                        heat / 10, cooling >= 0 ? Tags.COOLING[cooling] : 0);
+                        heat / 10, cooling >= 0 ? Config.cooling(cooling) : 0);
     }
 
     private PortEntity port() {
@@ -443,9 +476,9 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
 
     // Nimmt das beste Kuehlmittel aus dem Fluid-Port
     private int cool() {
-        for (int quality = Tags.COOLING.length - 1; quality >= 0; quality--) {
+        for (int quality = Config.COOLING.length - 1; quality >= 0; quality--) {
             for (BlockPos pos : ports) {
-                int use = Math.max(1, tier.coolantUse / (quality + 1));
+                int use = Math.max(1, tier.coolantUse() / (quality + 1));
                 if (level.getBlockEntity(pos) instanceof PortEntity port
                         && Tags.coolant(port.tank.getFluid()) == quality
                         && port.tank.getFluidAmount() >= use) {
@@ -497,6 +530,7 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
         tag.putInt("energy", buffer.getEnergyStored());
         tag.putInt("burn", burn);
         tag.putInt("heat", heat);
+        tag.putInt("fuelPercent", fuelPercent);
         tag.putBoolean("running", running);
         tag.putBoolean("auto", auto);
         tag.putBoolean("paused", paused);
@@ -511,6 +545,7 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
         buffer.set(tag.getInt("energy"));
         burn = tag.getInt("burn");
         heat = tag.getInt("heat");
+        if (tag.contains("fuelPercent")) fuelPercent = tag.getInt("fuelPercent");
         running = tag.getBoolean("running");
         auto = tag.getBoolean("auto");
         paused = tag.getBoolean("paused");

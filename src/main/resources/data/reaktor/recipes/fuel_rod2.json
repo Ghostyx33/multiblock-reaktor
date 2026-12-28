@@ -1,0 +1,1 @@
+{"type": "minecraft:crafting_shaped", "pattern": ["UGU", "GFG", "UGU"], "key": {"U": {"item": "reaktor:uranit_ingot"}, "G": {"item": "minecraft:gold_ingot"}, "F": {"item": "reaktor:fuel_rod"}}, "result": {"item": "reaktor:fuel_rod2", "count": 1}}

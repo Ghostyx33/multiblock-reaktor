@@ -18,6 +18,8 @@ public class ReactorScreen extends AbstractContainerScreen<ReactorMenu> {
     }
 
     private Button toggle, autoButton;
+    private final int[] history = new int[30];   // Stromverlauf, je Wert eine halbe Sekunde
+    private int ticks;
 
     @Override
     protected void init() {
@@ -33,6 +35,27 @@ public class ReactorScreen extends AbstractContainerScreen<ReactorMenu> {
 
     private void press(int id) {
         minecraft.gameMode.handleInventoryButtonClick(menu.containerId, id);
+    }
+
+    @Override
+    protected void containerTick() {
+        super.containerTick();
+        if (ticks++ % 10 != 0) return;
+        System.arraycopy(history, 1, history, 0, history.length - 1);
+        history[history.length - 1] = menu.power();
+    }
+
+    private void chart(GuiGraphics g, int x, int y) {
+        box(g, x, y, 68, 56, 0xFF2A313C);
+        box(g, x + 3, y + 13, 60, 39, 0xFF10161D);
+        int max = 1;
+        for (int v : history) max = Math.max(max, v);
+        for (int i = 0; i < history.length; i++) {
+            int h = (int) (37L * history[i] / max);
+            g.fill(x + 3 + i * 2, y + 52 - h, x + 5 + i * 2, y + 52, 0xFF2E9E5B);
+            if (h > 0) g.fill(x + 3 + i * 2, y + 52 - h, x + 5 + i * 2, y + 53 - h, 0xFF8CFFB0);
+        }
+        g.drawString(font, "FE/t", x + 4, y + 3, 0xB0BAC6, false);
     }
 
     private void box(GuiGraphics g, int x, int y, int w, int h, int fill) {
@@ -52,6 +75,7 @@ public class ReactorScreen extends AbstractContainerScreen<ReactorMenu> {
     protected void renderBg(GuiGraphics g, float partial, int mouseX, int mouseY) {
         int x = leftPos, y = topPos;
         box(g, x - 66, y + 18, 66, 28, 0xFF2A313C);   // Lasche fuer den Auto-Knopf
+        chart(g, x + imageWidth + 1, y + 18);
         box(g, x, y, imageWidth, imageHeight, 0xFF2A313C);
         g.fill(x, y, x + imageWidth, y + 14, 0xFF1B2028);
         g.fill(x, y + 14, x + imageWidth, y + 15, 0xFF46E678);
@@ -64,7 +88,7 @@ public class ReactorScreen extends AbstractContainerScreen<ReactorMenu> {
 
         // Abbrand des Brennstabs
         box(g, x + 32, y + 54, 32, 5, 0xFF1B2028);
-        g.fill(x + 32, y + 54, x + 32 + 32 * menu.burn() / ControllerEntity.TICKS_PER_ROD, y + 59, 0xFF46E678);
+        g.fill(x + 32, y + 54, x + 32 + 32 * menu.burn() / ControllerEntity.rodTicks(), y + 59, 0xFF46E678);
 
         // Anzeige mit Hitzebalken
         box(g, x + 69, y + 20, 78, 66, 0xFF10161D);
@@ -93,9 +117,9 @@ public class ReactorScreen extends AbstractContainerScreen<ReactorMenu> {
         Component cool;
         if (menu.tankAmount() < 0) cool = Component.translatable("reaktor.gui.noport");
         else if (menu.tankAmount() == 0 || menu.tankQuality() < 0) cool = Component.translatable("reaktor.gui.empty");
-        else if (menu.cooling() >= 0) cool = Component.translatable("reaktor.gui.cooling", Tags.COOLING[menu.cooling()]);
+        else if (menu.cooling() >= 0) cool = Component.translatable("reaktor.gui.cooling", Config.cooling(menu.cooling()));
         else if (menu.power() > 0) cool = Component.translatable("reaktor.gui.low");      // laeuft, aber zu wenig im Tank
-        else cool = Component.translatable("reaktor.gui.ready", Tags.COOLING[menu.tankQuality()]);
+        else cool = Component.translatable("reaktor.gui.ready", Config.cooling(menu.tankQuality()));
         g.drawString(font, cool, 73, 56, 0x9AD8FF, false);
         g.drawString(font, Component.translatable("reaktor.gui.heat", menu.heat()), 73, 66, 0xB0BAC6, false);
     }

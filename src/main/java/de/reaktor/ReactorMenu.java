@@ -17,7 +17,7 @@ public class ReactorMenu extends AbstractContainerMenu {
     ReactorMenu(int id, Inventory inv) {
         this(id, inv, null, new ItemStackHandler(1) {
             @Override
-            public boolean isItemValid(int slot, ItemStack stack) { return stack.is(Reaktor.FUEL_ROD.get()); }
+            public boolean isItemValid(int slot, ItemStack stack) { return Fuel.isRod(stack); }
         }, new SimpleContainerData(DATA_COUNT));
     }
 
