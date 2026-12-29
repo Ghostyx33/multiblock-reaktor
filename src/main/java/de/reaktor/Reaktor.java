@@ -34,16 +34,16 @@ public class Reaktor {
     static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(ForgeRegistries.MENU_TYPES, ID);
 
     static final RegistryObject<Block> CASING = block("casing", () -> new CasingBlock(props()));
-    static final RegistryObject<Block> CORE = block("core", () -> new Block(props().lightLevel(s -> 15)));
+    static final RegistryObject<Block> CORE = block("core", () -> new Block(props().lightLevel(s -> 15).noOcclusion()));
     static final RegistryObject<Block> CONTROLLER = block("controller", () -> new ControllerBlock(props().lightLevel(st -> st.getValue(ControllerBlock.LIT) ? 10 : 0), Tier.BASIC));
     static final RegistryObject<Block> CASING2 = block("casing2", () -> new CasingBlock(props()));
-    static final RegistryObject<Block> CORE2 = block("core2", () -> new Block(props().lightLevel(s -> 15)));
+    static final RegistryObject<Block> CORE2 = block("core2", () -> new Block(props().lightLevel(s -> 15).noOcclusion()));
     static final RegistryObject<Block> CONTROLLER2 = block("controller2", () -> new ControllerBlock(props().lightLevel(st -> st.getValue(ControllerBlock.LIT) ? 10 : 0), Tier.ADVANCED));
     static final RegistryObject<Block> CASING3 = block("casing3", () -> new CasingBlock(props()));
-    static final RegistryObject<Block> CORE3 = block("core3", () -> new Block(props().lightLevel(s -> 15)));
+    static final RegistryObject<Block> CORE3 = block("core3", () -> new Block(props().lightLevel(s -> 15).noOcclusion()));
     static final RegistryObject<Block> CONTROLLER3 = block("controller3", () -> new ControllerBlock(props().lightLevel(st -> st.getValue(ControllerBlock.LIT) ? 10 : 0), Tier.ULTIMATE));
     static final RegistryObject<Block> CASING4 = block("casing4", () -> new CasingBlock(props()));
-    static final RegistryObject<Block> CORE4 = block("core4", () -> new Block(props().lightLevel(s -> 15)));
+    static final RegistryObject<Block> CORE4 = block("core4", () -> new Block(props().lightLevel(s -> 15).noOcclusion()));
     static final RegistryObject<Block> CONTROLLER4 = block("controller4", () -> new ControllerBlock(props().lightLevel(st -> st.getValue(ControllerBlock.LIT) ? 10 : 0), Tier.OMEGA));
     static final RegistryObject<Block> GRAPHITE = block("graphite", () -> new Block(props()));
     static final RegistryObject<Block> REFLECTOR = block("reflector", () -> new Block(props()));
@@ -53,6 +53,9 @@ public class Reaktor {
     static final RegistryObject<Block> MONITOR = block("monitor", () -> new MonitorBlock(props()));
     static final RegistryObject<Block> REACTOR_GLASS = block("reactor_glass", () -> new ReactorGlass(
             BlockBehaviour.Properties.of().strength(2.0f, 9.0f).sound(SoundType.GLASS).noOcclusion()));
+    static final RegistryObject<Block> WARN_LAMP = block("warn_lamp", () -> new WarnLampBlock(BlockBehaviour.Properties.of()
+            .strength(2.0f, 6.0f).sound(SoundType.METAL).noOcclusion()
+            .lightLevel(s -> s.getValue(WarnLampBlock.LIT) ? 14 : 0)));
     static final RegistryObject<Block> URANIT_ORE = block("uranit_ore", () -> new DropExperienceBlock(ore(3.0f), UniformInt.of(2, 5)));
     static final RegistryObject<Block> DEEPSLATE_URANIT_ORE = block("deepslate_uranit_ore", () -> new DropExperienceBlock(ore(4.5f), UniformInt.of(2, 5)));
     static final RegistryObject<Block> URANIT_BLOCK = block("uranit_block", () -> new Block(props().requiresCorrectToolForDrops()));
@@ -75,7 +78,8 @@ public class Reaktor {
             () -> BlockEntityType.Builder.of(ItemPortEntity::new, ITEM_PORT.get()).build(null));
 
     static final DeferredRegister<SoundEvent> SOUND_EVENTS = DeferredRegister.create(ForgeRegistries.SOUND_EVENTS, ID);
-    static final RegistryObject<SoundEvent> HUM = sound("hum"), START = sound("start"), STOP = sound("stop");
+    static final RegistryObject<SoundEvent> HUM = sound("hum"), START = sound("start"), STOP = sound("stop"),
+            ALARM = sound("alarm");
     static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, ID);
     static final RegistryObject<CreativeModeTab> TAB = TABS.register("reaktor", () -> CreativeModeTab.builder()
             .title(Component.translatable("reaktor.tab"))

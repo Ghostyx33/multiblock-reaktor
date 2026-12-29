@@ -12,6 +12,9 @@ public class PortCasing extends CasingBlock {
     public PortCasing(Properties p) { super(p); }
 
     @Override
+    protected boolean hasFront() { return false; }
+
+    @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
         super.createBlockStateDefinition(b);
         b.add(TIER);

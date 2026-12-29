@@ -14,14 +14,20 @@ public class CasingBlock extends Block {
     public static final IntegerProperty Y = IntegerProperty.create("py", 0, 8);
     public static final IntegerProperty Z = IntegerProperty.create("pz", 0, 8);
 
+    public static final BooleanProperty FRONT = BooleanProperty.create("front");   // Seite mit Gitter
+
+    protected boolean hasFront() { return true; }
+
     public CasingBlock(Properties p) {
         super(p);
-        registerDefaultState(stateDefinition.any().setValue(FORMED, false).setValue(LIT, false)
-                .setValue(X, 0).setValue(Y, 0).setValue(Z, 0));
+        BlockState state = stateDefinition.any().setValue(FORMED, false).setValue(LIT, false)
+                .setValue(X, 0).setValue(Y, 0).setValue(Z, 0);
+        registerDefaultState(hasFront() ? state.setValue(FRONT, false) : state);
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
         b.add(FORMED, LIT, X, Y, Z);
+        if (hasFront()) b.add(FRONT);
     }
 }

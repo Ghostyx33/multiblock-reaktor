@@ -1,6 +1,1 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "reaktor:item/uranit_ingot"
-  }
-}
+{"parent": "minecraft:block/block", "textures": {"dark": "reaktor:item/ingot_dark", "band": "reaktor:item/ingot_band", "particle": "reaktor:item/ingot_dark"}, "elements": [{"from": [0, 6, 4.5], "to": [3.5, 10, 11.5], "faces": {"north": {"texture": "#dark"}, "south": {"texture": "#dark"}, "east": {"texture": "#dark"}, "west": {"texture": "#dark"}, "up": {"texture": "#dark"}, "down": {"texture": "#dark"}}}, {"from": [3.5, 6, 4.5], "to": [5, 10, 11.5], "faces": {"north": {"texture": "#band"}, "south": {"texture": "#band"}, "east": {"texture": "#band"}, "west": {"texture": "#band"}, "up": {"texture": "#band"}, "down": {"texture": "#band"}}}, {"from": [5, 6, 4.5], "to": [11, 10, 11.5], "faces": {"north": {"texture": "#dark"}, "south": {"texture": "#dark"}, "east": {"texture": "#dark"}, "west": {"texture": "#dark"}, "up": {"texture": "#dark"}, "down": {"texture": "#dark"}}}, {"from": [11, 6, 4.5], "to": [12.5, 10, 11.5], "faces": {"north": {"texture": "#band"}, "south": {"texture": "#band"}, "east": {"texture": "#band"}, "west": {"texture": "#band"}, "up": {"texture": "#band"}, "down": {"texture": "#band"}}}, {"from": [12.5, 6, 4.5], "to": [16, 10, 11.5], "faces": {"north": {"texture": "#dark"}, "south": {"texture": "#dark"}, "east": {"texture": "#dark"}, "west": {"texture": "#dark"}, "up": {"texture": "#dark"}, "down": {"texture": "#dark"}}}]}

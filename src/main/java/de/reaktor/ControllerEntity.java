@@ -62,7 +62,7 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
     private final List<BlockPos> ports = new ArrayList<>();
     private boolean formed, running;
     private boolean auto, paused;
-    private int humTimer;
+    private int humTimer, alarmTimer;
     private int autoStop = 75, autoStart = 25;   // Grenzen der Automatik in Prozent
     private int needCasing, needCore;
     private int missing;
@@ -301,6 +301,16 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
         return true;
     }
 
+    // innere Flaeche der Seite, in die der Controller zeigt
+    private boolean onFront(BlockPos p, BlockPos c) {
+        int r = tier.radius;
+        Direction f = getBlockState().getValue(ControllerBlock.FACING);
+        int x = p.getX() - c.getX(), y = p.getY() - c.getY(), z = p.getZ() - c.getZ();
+        int depth = x * f.getStepX() + z * f.getStepZ();
+        int across = x * f.getStepZ() - z * f.getStepX();
+        return depth == r && Math.abs(across) < r && Math.abs(y) < r;
+    }
+
     private void setCasings(BlockPos c, boolean value) {
         int r = tier.radius;
         for (BlockPos p : BlockPos.betweenClosed(c.offset(-r, -r, -r), c.offset(r, r, r))) {
@@ -315,11 +325,14 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
                     .setValue(CasingBlock.Y, p.getY() - c.getY() + r)
                     .setValue(CasingBlock.Z, p.getZ() - c.getZ() + r);
             if (port) next = next.setValue(PortCasing.TIER, tier.ordinal());
+            if (next.hasProperty(CasingBlock.FRONT))
+                next = next.setValue(CasingBlock.FRONT, value && onFront(p, c));
             if (next != s) level.setBlock(p.immutable(), next, 2);
         }
     }
 
     void clearCasings() {
+        setLamps(false);
         layoutMonitors(false);
         for (BlockPos pos : monitors)
             if (level.getBlockEntity(pos) instanceof MonitorEntity m) m.show(0, 0, 0, 0, MonitorEntity.BROKEN, 0, 0);
@@ -503,12 +516,45 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
             humTimer = 40;   // Brummen setzt ein, waehrend der Start ausklingt
         }
         if (lit) effects();
+        warn();
         pushEnergy();
         if (timer % 10 == 0) updateMonitors();
         buffer.sent = 0;
     }
 
-    // Dampf, Funken, Brummen und Hitzewarnung
+    // Ab 80 % Hitze: Warnton und blinkende Rundumleuchten
+    private void warn() {
+        boolean alarm = formed && heat >= 800;
+        if (alarm && Config.SOUNDS.get() && alarmTimer-- <= 0) {
+            level.playSound(null, worldPosition, Reaktor.ALARM.get(), SoundSource.BLOCKS, 1f, 1f);
+            alarmTimer = 59;
+        }
+        if (!alarm) alarmTimer = 0;
+        long time = level.getGameTime();
+        if (time % 10 == 0) setLamps(alarm && time / 10 % 2 == 0);
+    }
+
+    // Leuchten an allen Aussenseiten, aber nicht unten und nicht an der untersten Ebene
+    private void setLamps(boolean on) {
+        if (center == null) return;
+        int r = tier.radius;
+        for (Direction side : Direction.values()) {
+            if (side == Direction.DOWN) continue;
+            for (int a = -r; a <= r; a++)
+                for (int b = -r; b <= r; b++) {
+                    BlockPos p;
+                    if (side == Direction.UP) p = center.offset(a, r + 1, b);
+                    else if (b == -r) continue;   // unterste Ebene
+                    else p = center.relative(side, r + 1).relative(side.getClockWise(), a).above(b);
+                    BlockState s = level.getBlockState(p);
+                    if (s.is(Reaktor.WARN_LAMP.get()) && s.getValue(WarnLampBlock.FACING) == side
+                            && s.getValue(WarnLampBlock.LIT) != on)
+                        level.setBlock(p, s.setValue(WarnLampBlock.LIT, on), 3);
+                }
+        }
+    }
+
+    // Dampf, Funken und Brummen
     private void effects() {
         if (!(level instanceof ServerLevel server) || center == null) return;
         int r = tier.radius;
@@ -524,8 +570,6 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
                 server.playSound(null, center, Reaktor.HUM.get(), SoundSource.BLOCKS, 0.7f, 1f);
                 humTimer = 59;   // alle 3 Sekunden, die Stuecke blenden ineinander
             }
-            if (heat >= 800 && time % 30 == 0)
-                server.playSound(null, worldPosition, SoundEvents.NOTE_BLOCK_PLING.value(), SoundSource.BLOCKS, 1f, 0.6f);
         }
     }
 
