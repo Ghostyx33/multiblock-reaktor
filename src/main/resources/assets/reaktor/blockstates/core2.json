@@ -1,7 +1,1 @@
-{
-  "variants": {
-    "": {
-      "model": "reaktor:block/core2"
-    }
-  }
-}
+{"multipart": [{"apply": {"model": "reaktor:block/core2_mid"}}, {"when": {"up": "false"}, "apply": {"model": "reaktor:block/core2_cap_top"}}, {"when": {"up": "true"}, "apply": {"model": "reaktor:block/core2_join_top"}}, {"when": {"down": "false"}, "apply": {"model": "reaktor:block/core2_cap_bottom"}}, {"when": {"down": "true"}, "apply": {"model": "reaktor:block/core2_join_bottom"}}]}

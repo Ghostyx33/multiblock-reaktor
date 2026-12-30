@@ -34,16 +34,16 @@ public class Reaktor {
     static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(ForgeRegistries.MENU_TYPES, ID);
 
     static final RegistryObject<Block> CASING = block("casing", () -> new CasingBlock(props()));
-    static final RegistryObject<Block> CORE = block("core", () -> new Block(props().lightLevel(s -> 15).noOcclusion()));
+    static final RegistryObject<Block> CORE = block("core", () -> new CoreBlock(props().lightLevel(s -> 15).noOcclusion()));
     static final RegistryObject<Block> CONTROLLER = block("controller", () -> new ControllerBlock(props().lightLevel(st -> st.getValue(ControllerBlock.LIT) ? 10 : 0), Tier.BASIC));
     static final RegistryObject<Block> CASING2 = block("casing2", () -> new CasingBlock(props()));
-    static final RegistryObject<Block> CORE2 = block("core2", () -> new Block(props().lightLevel(s -> 15).noOcclusion()));
+    static final RegistryObject<Block> CORE2 = block("core2", () -> new CoreBlock(props().lightLevel(s -> 15).noOcclusion()));
     static final RegistryObject<Block> CONTROLLER2 = block("controller2", () -> new ControllerBlock(props().lightLevel(st -> st.getValue(ControllerBlock.LIT) ? 10 : 0), Tier.ADVANCED));
     static final RegistryObject<Block> CASING3 = block("casing3", () -> new CasingBlock(props()));
-    static final RegistryObject<Block> CORE3 = block("core3", () -> new Block(props().lightLevel(s -> 15).noOcclusion()));
+    static final RegistryObject<Block> CORE3 = block("core3", () -> new CoreBlock(props().lightLevel(s -> 15).noOcclusion()));
     static final RegistryObject<Block> CONTROLLER3 = block("controller3", () -> new ControllerBlock(props().lightLevel(st -> st.getValue(ControllerBlock.LIT) ? 10 : 0), Tier.ULTIMATE));
     static final RegistryObject<Block> CASING4 = block("casing4", () -> new CasingBlock(props()));
-    static final RegistryObject<Block> CORE4 = block("core4", () -> new Block(props().lightLevel(s -> 15).noOcclusion()));
+    static final RegistryObject<Block> CORE4 = block("core4", () -> new CoreBlock(props().lightLevel(s -> 15).noOcclusion()));
     static final RegistryObject<Block> CONTROLLER4 = block("controller4", () -> new ControllerBlock(props().lightLevel(st -> st.getValue(ControllerBlock.LIT) ? 10 : 0), Tier.OMEGA));
     static final RegistryObject<Block> GRAPHITE = block("graphite", () -> new Block(props()));
     static final RegistryObject<Block> REFLECTOR = block("reflector", () -> new Block(props()));

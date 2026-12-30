@@ -248,6 +248,7 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
             if (formed) energyPos = s.energyPort().getBlockPos();
         }
         setCasings(center, formed);
+        if (formed) joinCores();
         layoutMonitors(formed);
         if (getBlockState().getValue(ControllerBlock.FORMED) != formed)
             level.setBlock(worldPosition, getBlockState().setValue(ControllerBlock.FORMED, formed), 3);
@@ -309,6 +310,17 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
         int depth = x * f.getStepX() + z * f.getStepZ();
         int across = x * f.getStepZ() - z * f.getStepX();
         return depth == r && Math.abs(across) < r && Math.abs(y) < r;
+    }
+
+    private void joinCores() {
+        for (int dy = 1 - tier.radius; dy < tier.radius; dy++) {
+            BlockPos p = center.above(dy);
+            BlockState s = level.getBlockState(p);
+            if (!s.is(tier.core())) continue;
+            BlockState next = s.setValue(CoreBlock.UP, level.getBlockState(p.above()).is(tier.core()))
+                    .setValue(CoreBlock.DOWN, level.getBlockState(p.below()).is(tier.core()));
+            if (next != s) level.setBlock(p, next, 2);
+        }
     }
 
     private void setCasings(BlockPos c, boolean value) {
