@@ -302,6 +302,17 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
         return true;
     }
 
+    private void joinCores() {
+        for (int dy = 1 - tier.radius; dy < tier.radius; dy++) {
+            BlockPos p = center.above(dy);
+            BlockState s = level.getBlockState(p);
+            if (!s.is(tier.core())) continue;
+            BlockState next = s.setValue(CoreBlock.UP, level.getBlockState(p.above()).is(tier.core()))
+                    .setValue(CoreBlock.DOWN, level.getBlockState(p.below()).is(tier.core()));
+            if (next != s) level.setBlock(p, next, 2);
+        }
+    }
+
     private void setCasings(BlockPos c, boolean value) {
         int r = tier.radius;
         for (BlockPos p : BlockPos.betweenClosed(c.offset(-r, -r, -r), c.offset(r, r, r))) {
