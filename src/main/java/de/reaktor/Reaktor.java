@@ -33,7 +33,8 @@ public class Reaktor {
     static final DeferredRegister<BlockEntityType<?>> ENTITIES = DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, ID);
     static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(ForgeRegistries.MENU_TYPES, ID);
 
-    static final RegistryObject<Block> CASING = block("casing", () -> new CasingBlock(props()));
+    static final RegistryObject<Block> CASING = block("casing", () -> new OpenCasingBlock(props()
+            .lightLevel(s -> s.getValue(CasingBlock.FORMED) && s.getValue(CasingBlock.LIT) ? 8 : 0)));
     static final RegistryObject<Block> CORE = block("core", () -> new CoreBlock(props().lightLevel(s -> 15).noOcclusion()));
     static final RegistryObject<Block> CONTROLLER = block("controller", () -> new ControllerBlock(props().lightLevel(st -> st.getValue(ControllerBlock.LIT) ? 10 : 0), Tier.BASIC));
     static final RegistryObject<Block> CASING2 = block("casing2", () -> new CasingBlock(props()));

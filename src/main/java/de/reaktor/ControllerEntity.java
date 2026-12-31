@@ -302,27 +302,6 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
         return true;
     }
 
-    // innere Flaeche der Seite, in die der Controller zeigt
-    private boolean onFront(BlockPos p, BlockPos c) {
-        int r = tier.radius;
-        Direction f = getBlockState().getValue(ControllerBlock.FACING);
-        int x = p.getX() - c.getX(), y = p.getY() - c.getY(), z = p.getZ() - c.getZ();
-        int depth = x * f.getStepX() + z * f.getStepZ();
-        int across = x * f.getStepZ() - z * f.getStepX();
-        return depth == r && Math.abs(across) < r && Math.abs(y) < r;
-    }
-
-    private void joinCores() {
-        for (int dy = 1 - tier.radius; dy < tier.radius; dy++) {
-            BlockPos p = center.above(dy);
-            BlockState s = level.getBlockState(p);
-            if (!s.is(tier.core())) continue;
-            BlockState next = s.setValue(CoreBlock.UP, level.getBlockState(p.above()).is(tier.core()))
-                    .setValue(CoreBlock.DOWN, level.getBlockState(p.below()).is(tier.core()));
-            if (next != s) level.setBlock(p, next, 2);
-        }
-    }
-
     private void setCasings(BlockPos c, boolean value) {
         int r = tier.radius;
         for (BlockPos p : BlockPos.betweenClosed(c.offset(-r, -r, -r), c.offset(r, r, r))) {
@@ -337,8 +316,8 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
                     .setValue(CasingBlock.Y, p.getY() - c.getY() + r)
                     .setValue(CasingBlock.Z, p.getZ() - c.getZ() + r);
             if (port) next = next.setValue(PortCasing.TIER, tier.ordinal());
-            if (next.hasProperty(CasingBlock.FRONT))
-                next = next.setValue(CasingBlock.FRONT, value && onFront(p, c));
+            if (next.hasProperty(CasingBlock.FACING))
+                next = next.setValue(CasingBlock.FACING, getBlockState().getValue(ControllerBlock.FACING));
             if (next != s) level.setBlock(p.immutable(), next, 2);
         }
     }
@@ -381,6 +360,15 @@ public class ControllerEntity extends BlockEntity implements MenuProvider {
         BlockPos monitorSpot = c.relative(facing, r).above();
         for (BlockPos p : BlockPos.betweenClosed(c.offset(-r, -r, -r), c.offset(r, r, r)))
             if (level.getBlockEntity(p) instanceof ItemPortEntity) needItem = false;
+        // Stufe 1: Ports in die hinteren und vorderen Ecksaeulen, damit die Fenster frei bleiben
+        if (tier == Tier.BASIC) {
+            BlockPos back = c.relative(facing.getOpposite(), r);
+            BlockPos front = c.relative(facing, r);
+            fluidSpot = back.relative(facing.getClockWise(), r);
+            itemSpot = back.relative(facing.getCounterClockWise(), r);
+            energySpot = front.relative(facing.getClockWise(), r);
+            monitorSpot = front.relative(facing.getCounterClockWise(), r);
+        }
         int placed = 0, lacking = 0;
         for (BlockPos p : BlockPos.betweenClosed(c.offset(-r, -r, -r), c.offset(r, r, r))) {
             boolean shell = isShell(p, c);

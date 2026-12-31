@@ -1,6 +1,9 @@
 package de.reaktor;
 
+import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
@@ -14,7 +17,7 @@ public class CasingBlock extends Block {
     public static final IntegerProperty Y = IntegerProperty.create("py", 0, 8);
     public static final IntegerProperty Z = IntegerProperty.create("pz", 0, 8);
 
-    public static final BooleanProperty FRONT = BooleanProperty.create("front");   // Seite mit Gitter
+    public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;   // Vorderseite
 
     protected boolean hasFront() { return true; }
 
@@ -22,12 +25,12 @@ public class CasingBlock extends Block {
         super(p);
         BlockState state = stateDefinition.any().setValue(FORMED, false).setValue(LIT, false)
                 .setValue(X, 0).setValue(Y, 0).setValue(Z, 0);
-        registerDefaultState(hasFront() ? state.setValue(FRONT, false) : state);
+        registerDefaultState(hasFront() ? state.setValue(FACING, Direction.SOUTH) : state);
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
         b.add(FORMED, LIT, X, Y, Z);
-        if (hasFront()) b.add(FRONT);
+        if (hasFront()) b.add(FACING);
     }
 }
